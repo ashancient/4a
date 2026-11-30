@@ -54,7 +54,7 @@
             height: auto;
         }
 
-        /* Top-right link, hidden until dialog closes */
+        /* Top-right link, hidden until dialogs finish */
         #afterLink {
             display: none;
             position: fixed;
@@ -90,18 +90,35 @@
             text-align: center;
         }
 
-        #closeBtn {
-            margin-top: 12px;
+        .dialog-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-continue,
+        .btn-cancel {
             padding: 10px 18px;
             border: none;
             border-radius: 6px;
-            background: #04aa6d;
-            color: #ffffff;
+            font-family: inherit;
             font-size: 15px;
             cursor: pointer;
         }
 
-        #closeBtn:focus-visible {
+        .btn-continue {
+            background: #04aa6d;
+            color: #ffffff;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #222222;
+        }
+
+        .btn-continue:focus-visible,
+        .btn-cancel:focus-visible {
             outline: 2px solid #04aa6d;
             outline-offset: 3px;
         }
@@ -117,43 +134,64 @@
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to death page">
     </a>
 
-    <dialog id="myDialog">
-        <h2>Notice</h2>
-        <p id="dialogMessage">Edit this message however you like.</p>
-        <button type="button" id="closeBtn">Close</button>
+    <!-- Dialog 1 -->
+    <dialog id="dialog1">
+        <h2>Step 1</h2>
+        <p id="dialog1Message">First dialog box before continuing.</p>
+        <div class="dialog-actions">
+            <button type="button" id="next1" class="btn-continue">Continue</button>
+            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
+        </div>
+    </dialog>
+
+    <!-- Dialog 2 -->
+    <dialog id="dialog2">
+        <h2>Step 2</h2>
+        <p>Second dialog box before continuing.</p>
+        <div class="dialog-actions">
+            <button type="button" id="next2" class="btn-continue">Continue</button>
+            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
+        </div>
     </dialog>
 
     <script>
-        const dialog = document.getElementById('myDialog');
-        const openBtn = document.getElementById('openBtn');
-        const closeBtn = document.getElementById('closeBtn');
+        const dialog1 = document.getElementById('dialog1');
+        const dialog2 = document.getElementById('dialog2');
+        const dialog1Message = document.getElementById('dialog1Message');
         const afterLink = document.getElementById('afterLink');
-        const dialogMessage = document.getElementById('dialogMessage');
-        const defaultMessage = dialogMessage.textContent;
 
-        openBtn.addEventListener('click', () => {
-            dialogMessage.textContent = defaultMessage;
-            if (!dialog.open) {
-                dialog.showModal();
-            }
-        });
+        function enableBackdropClose(dialogEl) {
+            dialogEl.addEventListener('click', (e) => {
+                if (e.target !== dialogEl) return;
+                const rect = dialogEl.getBoundingClientRect();
+                const clickedOutside =
+                    e.clientX < rect.left ||
+                    e.clientX > rect.right ||
+                    e.clientY < rect.top ||
+                    e.clientY > rect.bottom;
 
-        closeBtn.addEventListener('click', () => {
-            dialog.close();
-        });
+                if (clickedOutside) {
+                    dialogEl.close('cancel');
+                }
+            });
+        }
 
-        // Close when clicking outside the dialog box (on the backdrop)
-        dialog.addEventListener('click', (e) => {
-            if (e.target === dialog) {
-                dialog.close();
-            }
-        });
+        [dialog1, dialog2].forEach(enableBackdropClose);
 
-        dialog.addEventListener('close', () => {
-            afterLink.style.display = 'block';
-            dialogMessage.textContent = defaultMessage;
-        });
-    </script>
+        function openSimpleDialog(dialogEl, nextId, cancelId, onContinue) {
+            let settled = false;
+            const nextBtn = document.getElementById(nextId);
+            const cancelBtn = document.getElementById(cancelId);
 
-</body>
-</html>
+            const cleanup = () => {
+                dialogEl.removeEventListener('close', handleClose);
+                nextBtn.removeEventListener('click', handleContinue);
+                cancelBtn.removeEventListener('click', handleCancel);
+            };
+
+            const handleContinue = () => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                dialogEl.close('continue');
+                if (typeof onContinue === 'function') onContinue();

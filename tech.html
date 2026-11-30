@@ -40,7 +40,7 @@
             height: auto;
         }
 
-        /* Top-right link, hidden until the chain completes */
+        /* Top-right link, hidden until the 3 chained dialogs finish */
         #afterLink {
             display: none;
             position: fixed;
@@ -61,53 +61,39 @@
 
         dialog {
             width: calc(100% - 40px);
-            max-width: 420px;
+            max-width: 400px;
             border: none;
             border-radius: 12px;
             padding: 24px;
             background: #ffffff;
             text-align: center;
-            box-sizing: border-box;
-        }
-
-        dialog textarea {
-            width: 100%;
-            min-height: 100px;
-            margin-top: 10px;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 14px;
-            box-sizing: border-box;
-            resize: vertical;
         }
 
         .dialog-actions {
+            margin-top: 14px;
             display: flex;
             justify-content: center;
             gap: 10px;
-            margin-top: 16px;
         }
 
-        .btn-primary,
-        .btn-secondary {
+        .btn-continue,
+        .btn-cancel {
             padding: 10px 18px;
             border: none;
             border-radius: 6px;
-            font-family: inherit;
-            font-size: 14px;
+            font-size: 15px;
+            font-family: monospace;
             cursor: pointer;
         }
 
-        .btn-primary {
+        .btn-continue {
             background: #04aa6d;
             color: #ffffff;
         }
 
-        .btn-secondary {
-            background: #e2e8f0;
-            color: #0f172a;
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #111827;
         }
     </style>
 </head>
@@ -121,36 +107,33 @@
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page">
     </a>
 
-    <!-- Step 1 Dialog -->
+    <!-- Dialog 1 -->
     <dialog id="dialog1">
-        <h2>Step 1: Notice</h2>
-        <p id="dialog1Message">Ready to begin step 1? Click Next to enter your notes.</p>
+        <h2>Step 1</h2>
+        <p id="dialog1Message">First simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="d1NextBtn" class="btn-primary">Next</button>
-            <button type="button" id="d1CancelBtn" class="btn-secondary">Cancel</button>
+            <button type="button" id="next1" class="btn-continue">Continue</button>
+            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
         </div>
     </dialog>
 
-    <!-- Step 2 Dialog (Textarea + Submit) -->
+    <!-- Dialog 2 -->
     <dialog id="dialog2">
-        <form id="dialog2Form" method="dialog">
-            <h2>Step 2: Input</h2>
-            <label for="step2Textarea">Enter your message:</label>
-            <textarea id="step2Textarea" placeholder="Type your message here..." required></textarea>
-            <div class="dialog-actions">
-                <button type="submit" class="btn-primary">Submit &amp; Continue</button>
-                <button type="button" id="d2CancelBtn" class="btn-secondary">Cancel</button>
-            </div>
-        </form>
+        <h2>Step 2</h2>
+        <p>Second simple dialog box before continuing.</p>
+        <div class="dialog-actions">
+            <button type="button" id="next2" class="btn-continue">Continue</button>
+            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
+        </div>
     </dialog>
 
-    <!-- Step 3 Dialog (Final Confirmation / Summary) -->
+    <!-- Dialog 3 -->
     <dialog id="dialog3">
-        <h2>Step 3: Confirm</h2>
-        <p id="summaryText">You entered:</p>
+        <h2>Step 3</h2>
+        <p>Third simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="d3FinishBtn" class="btn-primary">Finish</button>
-            <button type="button" id="d3CancelBtn" class="btn-secondary">Cancel</button>
+            <button type="button" id="next3" class="btn-continue">Continue</button>
+            <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
         </div>
     </dialog>
 
@@ -158,15 +141,10 @@
         const dialog1 = document.getElementById('dialog1');
         const dialog2 = document.getElementById('dialog2');
         const dialog3 = document.getElementById('dialog3');
-
         const dialog1Message = document.getElementById('dialog1Message');
-        const step2Textarea = document.getElementById('step2Textarea');
-        const summaryText = document.getElementById('summaryText');
         const afterLink = document.getElementById('afterLink');
 
-        let collectedData = '';
-
-        function enableBackdropClose(dialogEl, onCancel) {
+        function enableBackdropClose(dialogEl) {
             dialogEl.addEventListener('click', (e) => {
                 if (e.target !== dialogEl) return;
                 const rect = dialogEl.getBoundingClientRect();
@@ -178,79 +156,67 @@
 
                 if (clickedOutside) {
                     dialogEl.close('cancel');
-                    if (typeof onCancel === 'function') onCancel();
                 }
             });
         }
 
-        // Reusable opener supporting confirm/cancel callbacks like the SO pattern
-        function popDialog(dialogEl, { onConfirm, onCancel } = {}) {
-            dialogEl.dataset.confirmed = 'false';
+        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
 
-            const handleClose = () => {
+        function openSimpleDialog(dialogEl, nextId, cancelId, onContinue) {
+            let continued = false;
+            let settled = false;
+
+            const nextBtn = document.getElementById(nextId);
+            const cancelBtn = document.getElementById(cancelId);
+
+            const cleanup = () => {
                 dialogEl.removeEventListener('close', handleClose);
-                if (dialogEl.dataset.confirmed === 'true') {
-                    if (typeof onConfirm === 'function') onConfirm();
-                } else {
-                    if (typeof onCancel === 'function') onCancel();
-                }
+                nextBtn.removeEventListener('click', handleContinue);
+                cancelBtn.removeEventListener('click', handleCancel);
             };
 
+            const handleContinue = () => {
+                if (settled) return;
+                settled = true;
+                continued = true;
+                cleanup();
+                dialogEl.close('continue');
+                if (typeof onContinue === 'function') onContinue();
+            };
+
+            const handleCancel = () => {
+                if (settled) return;
+                settled = true;
+                continued = false;
+                cleanup();
+                dialogEl.close('cancel');
+            };
+
+            const handleClose = () => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+            };
+
+            nextBtn.addEventListener('click', handleContinue);
+            cancelBtn.addEventListener('click', handleCancel);
             dialogEl.addEventListener('close', handleClose);
+
             dialogEl.showModal();
         }
 
-        function confirmAndClose(dialogEl) {
-            dialogEl.dataset.confirmed = 'true';
-            dialogEl.close('confirm');
-        }
-
-        function cancelAndClose(dialogEl) {
-            dialogEl.dataset.confirmed = 'false';
-            dialogEl.close('cancel');
-        }
-
-        enableBackdropClose(dialog1);
-        enableBackdropClose(dialog2);
-        enableBackdropClose(dialog3);
-
-        // Button wiring for each dialog
-        document.getElementById('d1NextBtn').addEventListener('click', () => confirmAndClose(dialog1));
-        document.getElementById('d1CancelBtn').addEventListener('click', () => cancelAndClose(dialog1));
-
-        document.getElementById('dialog2Form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            collectedData = step2Textarea.value.trim();
-            confirmAndClose(dialog2);
-        });
-        document.getElementById('d2CancelBtn').addEventListener('click', () => cancelAndClose(dialog2));
-
-        document.getElementById('d3FinishBtn').addEventListener('click', () => confirmAndClose(dialog3));
-        document.getElementById('d3CancelBtn').addEventListener('click', () => cancelAndClose(dialog3));
-
-        // Chain: Dialog 1 -> Dialog 2 -> Dialog 3 -> Show #afterLink
-        function startDialogChain() {
-            collectedData = '';
-            step2Textarea.value = '';
-            dialog1Message.textContent = 'Ready to begin step 1? Click Next to enter your notes.';
-
-            popDialog(dialog1, {
-                onConfirm: () => {
-                    popDialog(dialog2, {
-                        onConfirm: () => {
-                            summaryText.textContent = `Submitted text: "${collectedData}"`;
-                            popDialog(dialog3, {
-                                onConfirm: () => {
-                                    afterLink.style.display = 'block';
-                                }
-                            });
-                        }
+        function startThreeDialogs() {
+            dialog1Message.textContent = 'First simple dialog box before continuing.';
+            openSimpleDialog(dialog1, 'next1', 'cancel1', () => {
+                openSimpleDialog(dialog2, 'next2', 'cancel2', () => {
+                    openSimpleDialog(dialog3, 'next3', 'cancel3', () => {
+                        afterLink.style.display = 'block';
                     });
-                }
+                });
             });
         }
 
-        document.getElementById('openBtn').addEventListener('click', startDialogChain);
+        document.getElementById('openBtn').addEventListener('click', startThreeDialogs);
 
         // Quick check in case war.html isn't uploaded yet
         afterLink.addEventListener('click', async (e) => {
