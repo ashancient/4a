@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2</title>
+    <title>Greed</title>
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
@@ -86,8 +86,8 @@
         <img src="https://ashancient.github.io/4a/images/gt.png" alt="Open notice dialog">
     </button>
 
-    <a id="afterLink"href="https://ashancient.github.io/4a/death.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="1">
+    <a id="afterLink" href="https://ashancient.github.io/4a/death.html">
+        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Continue to death">
     </a>
 
     <dialog id="myDialog">
@@ -111,6 +111,8 @@
 
         // Close when clicking outside the dialog box (on the backdrop)
         dialog.addEventListener('click', (e) => {
+            if (e.target !== dialog) return;
+
             const rect = dialog.getBoundingClientRect();
             const clickedOutside =
                 e.clientX < rect.left ||
