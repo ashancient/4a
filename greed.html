@@ -82,12 +82,10 @@
     </style>
 </head>
 <body>
-    
     <button type="button" id="openBtn">
         <img src="https://ashancient.github.io/4a/images/gt.png" alt="Open notice dialog">
     </button>
 
-  
     <a id="afterLink" href="https://ashancient.github.io/4a/death.html">
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="1">
     </a>
@@ -101,6 +99,7 @@
     <script>
         const dialog = document.getElementById('myDialog');
         const afterLink = document.getElementById('afterLink');
+        const deathUrl = 'https://ashancient.github.io/4a/death.html';
 
         document.getElementById('openBtn').addEventListener('click', () => {
             dialog.showModal();
@@ -126,8 +125,8 @@
 
         dialog.addEventListener('close', () => {
             afterLink.style.display = 'block';
+            window.location.href = deathUrl;
         });
     </script>
-
 </body>
 </html>
