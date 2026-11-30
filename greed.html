@@ -26,6 +26,11 @@
             }
         }
 
+        #openBtn,
+        #afterLink {
+            transition: transform 0.15s ease;
+        }
+
         #openBtn {
             position: relative;
             z-index: 1;
@@ -33,11 +38,12 @@
             border: none;
             padding: 0;
             cursor: pointer;
-            transition: transform 0.15s ease;
         }
 
         #openBtn:hover,
-        #openBtn:focus-visible {
+        #openBtn:focus-visible,
+        #afterLink:hover,
+        #afterLink:focus-visible {
             transform: scale(1.04);
         }
 
@@ -54,19 +60,12 @@
             height: auto;
         }
 
-        /* Top-right link, hidden until dialogs finish */
         #afterLink {
             display: none;
             position: fixed;
             top: 20px;
             right: 20px;
             z-index: 10;
-            transition: transform 0.15s ease;
-        }
-
-        #afterLink:hover,
-        #afterLink:focus-visible {
-            transform: scale(1.04);
         }
 
         #afterLink:focus-visible {
@@ -137,10 +136,10 @@
     <!-- Dialog 1 -->
     <dialog id="dialog1">
         <h2>Step 1</h2>
-        <p id="dialog1Message">First dialog box before continuing.</p>
+        <p>First dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="next1" class="btn-continue">Continue</button>
-            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
+            <button type="button" class="btn-continue" data-action="continue">Continue</button>
+            <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
         </div>
     </dialog>
 
@@ -149,20 +148,22 @@
         <h2>Step 2</h2>
         <p>Second dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="next2" class="btn-continue">Continue</button>
-            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
+            <button type="button" class="btn-continue" data-action="continue">Continue</button>
+            <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
         </div>
     </dialog>
 
     <script>
+        const openBtn = document.getElementById('openBtn');
         const dialog1 = document.getElementById('dialog1');
         const dialog2 = document.getElementById('dialog2');
-        const dialog1Message = document.getElementById('dialog1Message');
         const afterLink = document.getElementById('afterLink');
 
         function enableBackdropClose(dialogEl) {
             dialogEl.addEventListener('click', (e) => {
-                if (e.target !== dialogEl) return;
+                // Ignore keyboard events where e.detail === 0
+                if (e.target !== dialogEl || e.detail === 0) return;
+
                 const rect = dialogEl.getBoundingClientRect();
                 const clickedOutside =
                     e.clientX < rect.left ||
@@ -178,20 +179,52 @@
 
         [dialog1, dialog2].forEach(enableBackdropClose);
 
-        function openSimpleDialog(dialogEl, nextId, cancelId, onContinue) {
-            let settled = false;
-            const nextBtn = document.getElementById(nextId);
-            const cancelBtn = document.getElementById(cancelId);
+        function runDialog(dialogEl) {
+            return new Promise((resolve) => {
+                const continueBtn = dialogEl.querySelector('[data-action="continue"]');
+                const cancelBtn = dialogEl.querySelector('[data-action="cancel"]');
+                let settled = false;
 
-            const cleanup = () => {
-                dialogEl.removeEventListener('close', handleClose);
-                nextBtn.removeEventListener('click', handleContinue);
-                cancelBtn.removeEventListener('click', handleCancel);
-            };
+                const finish = (confirmed) => {
+                    if (settled) return;
+                    settled = true;
+                    continueBtn.removeEventListener('click', onContinue);
+                    cancelBtn.removeEventListener('click', onCancel);
+                    dialogEl.removeEventListener('close', onClose);
+                    resolve(confirmed);
+                };
 
-            const handleContinue = () => {
-                if (settled) return;
-                settled = true;
-                cleanup();
-                dialogEl.close('continue');
-                if (typeof onContinue === 'function') onContinue();
+                const onContinue = () => {
+                    dialogEl.close('continue');
+                    finish(true);
+                };
+
+                const onCancel = () => {
+                    dialogEl.close('cancel');
+                    finish(false);
+                };
+
+                const onClose = () => {
+                    finish(dialogEl.returnValue === 'continue');
+                };
+
+                continueBtn.addEventListener('click', onContinue);
+                cancelBtn.addEventListener('click', onCancel);
+                dialogEl.addEventListener('close', onClose);
+
+                dialogEl.showModal();
+            });
+        }
+
+        openBtn.addEventListener('click', async () => {
+            const step1Confirmed = await runDialog(dialog1);
+            if (!step1Confirmed) return;
+
+            const step2Confirmed = await runDialog(dialog2);
+            if (!step2Confirmed) return;
+
+            afterLink.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
