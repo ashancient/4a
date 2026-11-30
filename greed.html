@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1</title>
+    <title>Greed</title>
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
@@ -14,10 +14,16 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
+            background: #f4f4f4 var(--bg-image) no-repeat center / cover scroll;
             font-family: monospace;
             display: grid;
             place-items: center;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                background-attachment: fixed;
+            }
         }
 
         #openBtn {
@@ -84,11 +90,11 @@
 <body>
 
     <button type="button" id="openBtn">
-        <img src="https://ashancient.github.io/4a/images/tt.png" alt="Open notice dialog">
+        <img src="https://ashancient.github.io/4a/images/gt.png" alt="Open notice dialog">
     </button>
 
     <a id="afterLink" href="https://ashancient.github.io/4a/death.html">
-        <img src="https://ashancient.github.io/4a/images/gf.png" alt="death">
+        <img src="https://ashancient.github.io/4a/images/bf.png" alt="death">
     </a>
 
     <dialog id="myDialog">
@@ -101,8 +107,10 @@
         const dialog = document.getElementById('myDialog');
         const afterLink = document.getElementById('afterLink');
         const dialogMessage = document.getElementById('dialogMessage');
+        const defaultMessage = dialogMessage.textContent;
 
         document.getElementById('openBtn').addEventListener('click', () => {
+            dialogMessage.textContent = defaultMessage;
             dialog.showModal();
         });
 
@@ -112,16 +120,7 @@
 
         // Close when clicking outside the dialog box (on the backdrop)
         dialog.addEventListener('click', (e) => {
-            const rect = dialog.getBoundingClientRect();
-            const clickedOutside =
-                e.target === dialog && (
-                    e.clientX < rect.left ||
-                    e.clientX > rect.right ||
-                    e.clientY < rect.top ||
-                    e.clientY > rect.bottom
-                );
-
-            if (clickedOutside) {
+            if (e.target === dialog) {
                 dialog.close();
             }
         });
@@ -130,13 +129,13 @@
             afterLink.style.display = 'block';
         });
 
-        // Quick check in case war.html isn't uploaded yet
+        // Quick check in case death.html isn't uploaded yet
         afterLink.addEventListener('click', async (e) => {
             try {
                 const res = await fetch(afterLink.href, { method: 'HEAD' });
                 if (!res.ok) {
                     e.preventDefault();
-                    dialogMessage.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
+                    dialogMessage.textContent = `Could not reach death.html (status ${res.status}). Check that /4a/death.html exists on GitHub Pages.`;
                     dialog.showModal();
                 }
             } catch (_) {
