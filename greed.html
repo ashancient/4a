@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Greed</title>
+    <title>0</title>
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
@@ -27,6 +27,8 @@
         }
 
         #openBtn {
+            position: relative;
+            z-index: 1;
             background: none;
             border: none;
             padding: 0;
@@ -37,6 +39,12 @@
         #openBtn:hover,
         #openBtn:focus-visible {
             transform: scale(1.04);
+        }
+
+        #openBtn:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 6px;
+            border-radius: 6px;
         }
 
         #openBtn img,
@@ -52,12 +60,19 @@
             position: fixed;
             top: 20px;
             right: 20px;
+            z-index: 10;
             transition: transform 0.15s ease;
         }
 
         #afterLink:hover,
         #afterLink:focus-visible {
             transform: scale(1.04);
+        }
+
+        #afterLink:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 4px;
+            border-radius: 6px;
         }
 
         dialog::backdrop {
@@ -85,6 +100,11 @@
             font-size: 15px;
             cursor: pointer;
         }
+
+        #closeBtn:focus-visible {
+            outline: 2px solid #04aa6d;
+            outline-offset: 3px;
+        }
     </style>
 </head>
 <body>
@@ -94,7 +114,7 @@
     </button>
 
     <a id="afterLink" href="https://ashancient.github.io/4a/death.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="death">
+        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to death page">
     </a>
 
     <dialog id="myDialog">
@@ -105,16 +125,20 @@
 
     <script>
         const dialog = document.getElementById('myDialog');
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
         const afterLink = document.getElementById('afterLink');
         const dialogMessage = document.getElementById('dialogMessage');
         const defaultMessage = dialogMessage.textContent;
 
-        document.getElementById('openBtn').addEventListener('click', () => {
+        openBtn.addEventListener('click', () => {
             dialogMessage.textContent = defaultMessage;
-            dialog.showModal();
+            if (!dialog.open) {
+                dialog.showModal();
+            }
         });
 
-        document.getElementById('closeBtn').addEventListener('click', () => {
+        closeBtn.addEventListener('click', () => {
             dialog.close();
         });
 
@@ -127,20 +151,7 @@
 
         dialog.addEventListener('close', () => {
             afterLink.style.display = 'block';
-        });
-
-        // Quick check in case death.html isn't uploaded yet
-        afterLink.addEventListener('click', async (e) => {
-            try {
-                const res = await fetch(afterLink.href, { method: 'HEAD' });
-                if (!res.ok) {
-                    e.preventDefault();
-                    dialogMessage.textContent = `Could not reach death.html (status ${res.status}). Check that /4a/death.html exists on GitHub Pages.`;
-                    dialog.showModal();
-                }
-            } catch (_) {
-                // Allow normal navigation if offline or restricted by CORS
-            }
+            dialogMessage.textContent = defaultMessage;
         });
     </script>
 
