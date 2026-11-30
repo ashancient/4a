@@ -40,7 +40,7 @@
             height: auto;
         }
 
-        /* Top-right link, hidden until dialog closes */
+        /* Top-right link, hidden until the chain completes */
         #afterLink {
             display: none;
             position: fixed;
@@ -61,74 +61,196 @@
 
         dialog {
             width: calc(100% - 40px);
-            max-width: 400px;
+            max-width: 420px;
             border: none;
             border-radius: 12px;
             padding: 24px;
             background: #ffffff;
             text-align: center;
+            box-sizing: border-box;
         }
 
-        #closeBtn {
-            margin-top: 12px;
+        dialog textarea {
+            width: 100%;
+            min-height: 100px;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
             padding: 10px 18px;
             border: none;
             border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
             background: #04aa6d;
             color: #ffffff;
-            font-size: 15px;
-            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #0f172a;
         }
     </style>
 </head>
 <body>
 
     <button type="button" id="openBtn">
-        <img src="https://ashancient.github.io/4a/images/tt.png" alt="Open notice dialog">
+        <img src="https://ashancient.github.io/4a/images/tt.png" alt="Start dialog chain">
     </button>
 
     <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page">
     </a>
 
-    <dialog id="myDialog">
-        <h2>Notice</h2>
-        <p id="dialogMessage">Edit this message however you like.</p>
-        <button type="button" id="closeBtn">Close</button>
+    <!-- Step 1 Dialog -->
+    <dialog id="dialog1">
+        <h2>Step 1: Notice</h2>
+        <p id="dialog1Message">Ready to begin step 1? Click Next to enter your notes.</p>
+        <div class="dialog-actions">
+            <button type="button" id="d1NextBtn" class="btn-primary">Next</button>
+            <button type="button" id="d1CancelBtn" class="btn-secondary">Cancel</button>
+        </div>
+    </dialog>
+
+    <!-- Step 2 Dialog (Textarea + Submit) -->
+    <dialog id="dialog2">
+        <form id="dialog2Form" method="dialog">
+            <h2>Step 2: Input</h2>
+            <label for="step2Textarea">Enter your message:</label>
+            <textarea id="step2Textarea" placeholder="Type your message here..." required></textarea>
+            <div class="dialog-actions">
+                <button type="submit" class="btn-primary">Submit &amp; Continue</button>
+                <button type="button" id="d2CancelBtn" class="btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Step 3 Dialog (Final Confirmation / Summary) -->
+    <dialog id="dialog3">
+        <h2>Step 3: Confirm</h2>
+        <p id="summaryText">You entered:</p>
+        <div class="dialog-actions">
+            <button type="button" id="d3FinishBtn" class="btn-primary">Finish</button>
+            <button type="button" id="d3CancelBtn" class="btn-secondary">Cancel</button>
+        </div>
     </dialog>
 
     <script>
-        const dialog = document.getElementById('myDialog');
+        const dialog1 = document.getElementById('dialog1');
+        const dialog2 = document.getElementById('dialog2');
+        const dialog3 = document.getElementById('dialog3');
+
+        const dialog1Message = document.getElementById('dialog1Message');
+        const step2Textarea = document.getElementById('step2Textarea');
+        const summaryText = document.getElementById('summaryText');
         const afterLink = document.getElementById('afterLink');
-        const dialogMessage = document.getElementById('dialogMessage');
 
-        document.getElementById('openBtn').addEventListener('click', () => {
-            dialog.showModal();
-        });
+        let collectedData = '';
 
-        document.getElementById('closeBtn').addEventListener('click', () => {
-            dialog.close();
-        });
-
-        // Close when clicking outside the dialog box (on the backdrop)
-        dialog.addEventListener('click', (e) => {
-            const rect = dialog.getBoundingClientRect();
-            const clickedOutside =
-                e.target === dialog && (
+        function enableBackdropClose(dialogEl, onCancel) {
+            dialogEl.addEventListener('click', (e) => {
+                if (e.target !== dialogEl) return;
+                const rect = dialogEl.getBoundingClientRect();
+                const clickedOutside =
                     e.clientX < rect.left ||
                     e.clientX > rect.right ||
                     e.clientY < rect.top ||
-                    e.clientY > rect.bottom
-                );
+                    e.clientY > rect.bottom;
 
-            if (clickedOutside) {
-                dialog.close();
-            }
-        });
+                if (clickedOutside) {
+                    dialogEl.close('cancel');
+                    if (typeof onCancel === 'function') onCancel();
+                }
+            });
+        }
 
-        dialog.addEventListener('close', () => {
-            afterLink.style.display = 'block';
+        // Reusable opener supporting confirm/cancel callbacks like the SO pattern
+        function popDialog(dialogEl, { onConfirm, onCancel } = {}) {
+            dialogEl.dataset.confirmed = 'false';
+
+            const handleClose = () => {
+                dialogEl.removeEventListener('close', handleClose);
+                if (dialogEl.dataset.confirmed === 'true') {
+                    if (typeof onConfirm === 'function') onConfirm();
+                } else {
+                    if (typeof onCancel === 'function') onCancel();
+                }
+            };
+
+            dialogEl.addEventListener('close', handleClose);
+            dialogEl.showModal();
+        }
+
+        function confirmAndClose(dialogEl) {
+            dialogEl.dataset.confirmed = 'true';
+            dialogEl.close('confirm');
+        }
+
+        function cancelAndClose(dialogEl) {
+            dialogEl.dataset.confirmed = 'false';
+            dialogEl.close('cancel');
+        }
+
+        enableBackdropClose(dialog1);
+        enableBackdropClose(dialog2);
+        enableBackdropClose(dialog3);
+
+        // Button wiring for each dialog
+        document.getElementById('d1NextBtn').addEventListener('click', () => confirmAndClose(dialog1));
+        document.getElementById('d1CancelBtn').addEventListener('click', () => cancelAndClose(dialog1));
+
+        document.getElementById('dialog2Form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            collectedData = step2Textarea.value.trim();
+            confirmAndClose(dialog2);
         });
+        document.getElementById('d2CancelBtn').addEventListener('click', () => cancelAndClose(dialog2));
+
+        document.getElementById('d3FinishBtn').addEventListener('click', () => confirmAndClose(dialog3));
+        document.getElementById('d3CancelBtn').addEventListener('click', () => cancelAndClose(dialog3));
+
+        // Chain: Dialog 1 -> Dialog 2 -> Dialog 3 -> Show #afterLink
+        function startDialogChain() {
+            collectedData = '';
+            step2Textarea.value = '';
+            dialog1Message.textContent = 'Ready to begin step 1? Click Next to enter your notes.';
+
+            popDialog(dialog1, {
+                onConfirm: () => {
+                    popDialog(dialog2, {
+                        onConfirm: () => {
+                            summaryText.textContent = `Submitted text: "${collectedData}"`;
+                            popDialog(dialog3, {
+                                onConfirm: () => {
+                                    afterLink.style.display = 'block';
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        document.getElementById('openBtn').addEventListener('click', startDialogChain);
 
         // Quick check in case war.html isn't uploaded yet
         afterLink.addEventListener('click', async (e) => {
@@ -136,8 +258,8 @@
                 const res = await fetch(afterLink.href, { method: 'HEAD' });
                 if (!res.ok) {
                     e.preventDefault();
-                    dialogMessage.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
-                    dialog.showModal();
+                    dialog1Message.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
+                    dialog1.showModal();
                 }
             } catch (_) {
                 // Allow normal navigation if offline or restricted by CORS
