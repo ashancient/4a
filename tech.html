@@ -40,9 +40,9 @@
             height: auto;
         }
 
-        /* Top-right link, hidden until dialog closes */
+        /* Top-right link, visible immediately */
         #afterLink {
-            display: none;
+            display: block;
             position: fixed;
             top: 20px;
             right: 20px;
@@ -82,25 +82,25 @@
     </style>
 </head>
 <body>
-    
+
     <button type="button" id="openBtn">
         <img src="https://ashancient.github.io/4a/images/tt.png" alt="Open notice dialog">
     </button>
 
-  
     <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="1">
     </a>
 
     <dialog id="myDialog">
         <h2>Notice</h2>
-        <p>Edit this message however you like.</p>
+        <p id="dialogMessage">Edit this message however you like.</p>
         <button type="button" id="closeBtn">Close</button>
     </dialog>
 
     <script>
         const dialog = document.getElementById('myDialog');
         const afterLink = document.getElementById('afterLink');
+        const dialogMessage = document.getElementById('dialogMessage');
 
         document.getElementById('openBtn').addEventListener('click', () => {
             dialog.showModal();
@@ -114,10 +114,12 @@
         dialog.addEventListener('click', (e) => {
             const rect = dialog.getBoundingClientRect();
             const clickedOutside =
-                e.clientX < rect.left ||
-                e.clientX > rect.right ||
-                e.clientY < rect.top ||
-                e.clientY > rect.bottom;
+                e.target === dialog && (
+                    e.clientX < rect.left ||
+                    e.clientX > rect.right ||
+                    e.clientY < rect.top ||
+                    e.clientY > rect.bottom
+                );
 
             if (clickedOutside) {
                 dialog.close();
@@ -126,6 +128,20 @@
 
         dialog.addEventListener('close', () => {
             afterLink.style.display = 'block';
+        });
+
+        // Quick check in case war.html isn't uploaded yet
+        afterLink.addEventListener('click', async (e) => {
+            try {
+                const res = await fetch(afterLink.href, { method: 'HEAD' });
+                if (!res.ok) {
+                    e.preventDefault();
+                    dialogMessage.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
+                    dialog.showModal();
+                }
+            } catch (_) {
+                // Allow normal navigation if offline or restricted by CORS
+            }
         });
     </script>
 
