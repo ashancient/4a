@@ -9,18 +9,15 @@
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-image: url('https://ashancient.github.io/4a/images/tech.png');
-            --btn-width: 400px;
-            --blur-amount: 6px;
+            --green: #52c912;
+            --bg: url('https://ashancient.github.io/4a/images/tech.png');
         }
 
         body {
             margin: 0;
             min-height: 100vh;
-            background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
+            background: #000 var(--bg) no-repeat center / cover fixed;
             font-family: "VT323", monospace;
-            font-weight: 400;
-            font-style: normal;
             display: grid;
             place-items: center;
         }
@@ -30,22 +27,48 @@
             right: 12px;
             bottom: 12px;
             z-index: 20;
-            width: 190px;
-            padding: 4px;
-            background: #000000;
-            border: 1px solid #000000;
-            transform: scale(0.75);
+            width: 220px;
+            padding: 4px 6px;
+            background: #000;
+            border: 1px solid var(--green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transform: scale(0.8);
             transform-origin: bottom right;
         }
 
-        .audio-stage audio {
-            display: block;
-            width: 100%;
-            height: 26px;
-            filter: invert(1);
+        .audio-btn {
+            background: none;
+            border: none;
+            color: inherit;
+            padding: 2px;
+            display: inline-flex;
+            cursor: pointer;
         }
 
-        #openBtn {
+        .audio-btn:hover,
+        .audio-btn:focus-visible {
+            color: #7dff3b;
+            outline: 1px solid var(--green);
+        }
+
+        .audio-time {
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .audio-seek {
+            flex: 1;
+            min-width: 0;
+            height: 4px;
+            accent-color: var(--green);
+            cursor: pointer;
+        }
+
+        #openBtn,
+        #afterLink {
             background: none;
             border: none;
             padding: 0;
@@ -54,44 +77,43 @@
         }
 
         #openBtn:hover,
-        #openBtn:focus-visible {
-            transform: scale(1.04);
-        }
-
-        #openBtn img,
-        #afterLink img {
-            display: block;
-            width: var(--btn-width);
-            height: auto;
-        }
-
-        /* Top-right link, hidden until the 3 chained dialogs finish */
-        #afterLink {
-            display: none;
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            transition: transform 0.15s ease;
-        }
-
+        #openBtn:focus-visible,
         #afterLink:hover,
         #afterLink:focus-visible {
             transform: scale(1.04);
         }
 
+        #openBtn img {
+            display: block;
+            width: 400px;
+            height: auto;
+        }
+
+        #afterLink {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+        }
+
+        #afterLink img {
+            display: block;
+            width: 100px;
+            height: auto;
+        }
+
         dialog::backdrop {
             background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(var(--blur-amount));
+            backdrop-filter: blur(6px);
         }
 
         dialog {
             width: calc(100% - 40px);
             max-width: 400px;
             border: none;
-            border-radius: 0;
             padding: 24px;
-            background-color: #000000;
-            color: #52c912;
+            background: #000;
+            color: var(--green);
             text-align: left;
         }
 
@@ -102,28 +124,18 @@
             justify-content: center;
         }
 
-        .btn-continue,
-        .btn-cancel {
+        .dialog-actions button {
             padding: 10px 18px;
             border: none;
             border-radius: 6px;
             font-family: inherit;
             font-size: 15px;
+            background: #000;
+            color: var(--green);
             cursor: pointer;
         }
 
-        .btn-continue {
-            background: #000000;
-            color: #52c912;
-        }
-
-        .btn-cancel {
-            background: #000000;
-            color: #52c912;
-        }
-
-        .btn-continue:focus-visible,
-        .btn-cancel:focus-visible {
+        .dialog-actions button:focus-visible {
             outline: 2px solid #04aa6d;
             outline-offset: 3px;
         }
@@ -131,7 +143,28 @@
 </head>
 <body>
     <div class="audio-stage">
-        <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
+        <audio id="audio" autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
+
+        <button type="button" class="audio-btn" id="playBtn" aria-label="Play or pause">
+            <svg id="playSvg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M8 5v14l11-7z"></path>
+            </svg>
+            <svg id="pauseSvg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:none">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>
+            </svg>
+        </button>
+
+        <span class="audio-time" id="timeText">0:00</span>
+        <input type="range" class="audio-seek" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+
+        <button type="button" class="audio-btn" id="muteBtn" aria-label="Mute or unmute">
+            <svg id="volSvg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path>
+            </svg>
+            <svg id="muteSvg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:none">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"></path>
+            </svg>
+        </button>
     </div>
 
     <button type="button" id="openBtn">
@@ -139,64 +172,61 @@
     </button>
 
     <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page"
-            style="width:100px;height:400px;">
+        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page">
     </a>
 
-    <!-- Dialog 1 -->
-    <dialog id="dialog1">
+    <dialog id="d1">
         <h2>Step 1</h2>
-        <p id="dialog1Message">First simple dialog box before continuing.</p>
+        <p>First simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="next1" class="btn-continue">Continue</button>
-            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
+            <button type="button" data-next="d2">Continue</button>
+            <button type="button" data-close>Cancel</button>
         </div>
     </dialog>
 
-    <!-- Dialog 2 -->
-    <dialog id="dialog2">
+    <dialog id="d2">
         <h2>Step 2</h2>
         <p>Second simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="next2" class="btn-continue">Continue</button>
-            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
+            <button type="button" data-next="d3">Continue</button>
+            <button type="button" data-close>Cancel</button>
         </div>
     </dialog>
 
-    <!-- Dialog 3 -->
-    <dialog id="dialog3">
+    <dialog id="d3">
         <h2>Step 3</h2>
         <p>Third simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="next3" class="btn-continue">Continue</button>
-            <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
+            <button type="button" id="finishBtn">Continue</button>
+            <button type="button" data-close>Cancel</button>
         </div>
     </dialog>
 
     <script>
-        const dialog1 = document.getElementById('dialog1');
-        const dialog2 = document.getElementById('dialog2');
-        const dialog3 = document.getElementById('dialog3');
-        const dialog1Message = document.getElementById('dialog1Message');
+        // Dialog chain using data attributes instead of repeated listeners
         const afterLink = document.getElementById('afterLink');
+        document.getElementById('openBtn').onclick = () => document.getElementById('d1').showModal();
 
-        function enableBackdropClose(dialogEl) {
-            dialogEl.addEventListener('click', (e) => {
-                if (e.target !== dialogEl) return;
-                const rect = dialogEl.getBoundingClientRect();
-                const clickedInside =
-                    e.clientX >= rect.left &&
-                    e.clientX <= rect.right &&
-                    e.clientY >= rect.top &&
-                    e.clientY <= rect.bottom;
-
-                if (!clickedInside) {
-                    dialogEl.close();
+        document.querySelectorAll('dialog').forEach((dlg) => {
+            dlg.onclick = (e) => {
+                const r = dlg.getBoundingClientRect();
+                if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+                    dlg.close();
                 }
-            });
-        }
+            };
+            dlg.querySelector('[data-close]').onclick = () => dlg.close();
+            const nextBtn = dlg.querySelector('[data-next]');
+            if (nextBtn) {
+                nextBtn.onclick = () => {
+                    dlg.close();
+                    document.getElementById(nextBtn.dataset.next).showModal();
+                };
+            }
+        });
 
-        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
-    </script>
-</body>
-</html>
+        document.getElementById('finishBtn').onclick = () => {
+            document.getElementById('d3').close();
+            afterLink.style.display = 'block';
+        };
+
+        // Custom green audio controls
