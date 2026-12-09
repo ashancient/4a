@@ -92,6 +92,7 @@
             position: fixed;
             top: 20px;
             right: 20px;
+            z-index: 15;
             transition: transform 0.15s ease;
         }
 
@@ -146,6 +147,36 @@
     </a>
 
     <dialog id="myDialog">
-      
-        <p class="vt323-regular"> It is dark and cold. Your heart beat echoes in your soul. The snow seeps into your skin. The sky is dark now. What if you just laid back. It may be cold but the powder would be so soft. You look up into the darkness. Something is standing over you but it's too much effort to make it out. Your suffering is over, the wind stops and all you hear is the wheezing of your lungs as you draw in one last breath. </p>
-        <button type="button" id="closeBtn
+        <p class="vt323-regular">It is dark and cold. Your heart beat echoes in your soul. The snow seeps into your skin. The sky is dark now. What if you just laid back. It may be cold but the powder would be so soft. You look up into the darkness. Something is standing over you but it's too much effort to make it out. Your suffering is over, the wind stops and all you hear is the wheezing of your lungs as you draw in one last breath.</p>
+        <button type="button" id="closeBtn" aria-label="Close notice dialog">Close</button>
+    </dialog>
+
+    <script>
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const dialog = document.getElementById('myDialog');
+        const afterLink = document.getElementById('afterLink');
+
+        openBtn.addEventListener('click', () => {
+            if (typeof dialog.showModal === 'function') {
+                dialog.showModal();
+            } else {
+                dialog.setAttribute('open', '');
+            }
+        });
+
+        closeBtn.addEventListener('click', () => {
+            if (typeof dialog.close === 'function') {
+                dialog.close();
+            } else {
+                dialog.removeAttribute('open');
+                afterLink.style.display = 'block';
+            }
+        });
+
+        dialog.addEventListener('close', () => {
+            afterLink.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
