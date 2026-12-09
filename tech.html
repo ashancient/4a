@@ -10,53 +10,47 @@
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/tech.png');
-            --btn-width: min(100%, 400px);
+            --btn-width: 400px;
             --blur-amount: 6px;
-        }
-
-        * {
-            box-sizing: border-box;
         }
 
         body {
             margin: 0;
             min-height: 100vh;
-            background: #111111 var(--bg-image) no-repeat center / cover fixed;
+            background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
             font-family: "VT323", monospace;
             font-weight: 400;
             font-style: normal;
-            color: #52c912;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            padding: 24px;
+            display: grid;
+            place-items: center;
         }
 
         .audio-stage {
-            width: min(100%, 400px);
-            padding: 12px;
-            background: rgba(0, 0, 0, 0.85);
-            border: 1px solid #52c912;
+            position: relative;
+            display: inline-block;
         }
 
-        .audio-label {
+        .audio-stage img {
             display: block;
-            margin-bottom: 8px;
-            font-size: 18px;
-            letter-spacing: 0.03em;
+            max-width: 320px;
+            height: auto;
         }
 
         .audio-stage audio {
-            display: block;
-            width: 100%;
-            min-height: 40px;
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            width: calc(100% - 24px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
         }
 
-        .audio-stage audio:focus-visible {
-            outline: 2px solid #04aa6d;
-            outline-offset: 3px;
+        .audio-stage:hover audio,
+        .audio-stage:focus-within audio {
+            opacity: 1;
+            pointer-events: auto;
         }
 
         #openBtn {
@@ -70,11 +64,10 @@
         #openBtn:hover,
         #openBtn:focus-visible {
             transform: scale(1.04);
-            outline: 2px solid #04aa6d;
-            outline-offset: 4px;
         }
 
-        #openBtn img {
+        #openBtn img,
+        #afterLink img {
             display: block;
             width: var(--btn-width);
             height: auto;
@@ -86,25 +79,12 @@
             position: fixed;
             top: 20px;
             right: 20px;
-            z-index: 10;
             transition: transform 0.15s ease;
-        }
-
-        #afterLink.is-visible {
-            display: inline-block;
         }
 
         #afterLink:hover,
         #afterLink:focus-visible {
             transform: scale(1.04);
-            outline: 2px solid #04aa6d;
-            outline-offset: 3px;
-        }
-
-        #afterLink img {
-            display: block;
-            width: 100px;
-            height: auto;
         }
 
         dialog::backdrop {
@@ -115,49 +95,39 @@
         dialog {
             width: calc(100% - 40px);
             max-width: 400px;
-            border: 1px solid #52c912;
+            border: none;
             border-radius: 0;
             padding: 24px;
             background-color: #000000;
             color: #52c912;
             text-align: left;
-            font-size: 20px;
-        }
-
-        dialog h2 {
-            margin: 0 0 10px;
-            font-size: 28px;
-            font-weight: 400;
-        }
-
-        dialog p {
-            margin: 0;
-            line-height: 1.35;
         }
 
         .dialog-actions {
-            margin-top: 20px;
+            margin-top: 16px;
             display: flex;
-            gap: 12px;
-            justify-content: flex-end;
+            gap: 10px;
+            justify-content: center;
         }
 
         .btn-continue,
         .btn-cancel {
-            padding: 8px 16px;
-            border: 1px solid #52c912;
-            border-radius: 0;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
             font-family: inherit;
-            font-size: 18px;
+            font-size: 15px;
             cursor: pointer;
+        }
+
+        .btn-continue {
             background: #000000;
             color: #52c912;
         }
 
-        .btn-continue:hover,
-        .btn-cancel:hover {
-            background: #52c912;
-            color: #000000;
+        .btn-cancel {
+            background: #000000;
+            color: #52c912;
         }
 
         .btn-continue:focus-visible,
@@ -169,11 +139,8 @@
 </head>
 <body>
     <div class="audio-stage">
-        <label class="audio-label" for="bgAudio">Background Audio</label>
-        <audio id="bgAudio" controls preload="metadata" aria-label="Background ambient audio">
-            <source src="https://ashancient.github.io/4a/tech.mp3" type="audio/mpeg">
-            Your browser does not support the audio element.
-        </audio>
+     
+        <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
     </div>
 
     <button type="button" id="openBtn">
@@ -181,7 +148,8 @@
     </button>
 
     <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page">
+        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page"
+            style="width:100px;height:400px;">
     </a>
 
     <!-- Dialog 1 -->
@@ -189,8 +157,8 @@
         <h2>Step 1</h2>
         <p id="dialog1Message">First simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
             <button type="button" id="next1" class="btn-continue">Continue</button>
+            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
         </div>
     </dialog>
 
@@ -199,8 +167,8 @@
         <h2>Step 2</h2>
         <p>Second simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
             <button type="button" id="next2" class="btn-continue">Continue</button>
+            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
         </div>
     </dialog>
 
@@ -209,74 +177,20 @@
         <h2>Step 3</h2>
         <p>Third simple dialog box before continuing.</p>
         <div class="dialog-actions">
-            <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
             <button type="button" id="next3" class="btn-continue">Continue</button>
-        </div>
+            <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
+        </div> 
     </dialog>
 
     <script>
-        const openBtn = document.getElementById('openBtn');
         const dialog1 = document.getElementById('dialog1');
         const dialog2 = document.getElementById('dialog2');
         const dialog3 = document.getElementById('dialog3');
+        const dialog1Message = document.getElementById('dialog1Message');
         const afterLink = document.getElementById('afterLink');
 
-        const next1 = document.getElementById('next1');
-        const next2 = document.getElementById('next2');
-        const next3 = document.getElementById('next3');
-
-        const cancel1 = document.getElementById('cancel1');
-        const cancel2 = document.getElementById('cancel2');
-        const cancel3 = document.getElementById('cancel3');
-
         function enableBackdropClose(dialogEl) {
-            dialogEl.addEventListener('click', (event) => {
-                if (event.target !== dialogEl) return;
+            dialogEl.addEventListener('click', (e) => {
+                if (e.target !== dialogEl) return;
                 const rect = dialogEl.getBoundingClientRect();
-                const clickedInside =
-                    event.clientX >= rect.left &&
-                    event.clientX <= rect.right &&
-                    event.clientY >= rect.top &&
-                    event.clientY <= rect.bottom;
-
-                if (!clickedInside) {
-                    dialogEl.close();
-                }
-            });
-        }
-
-        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
-
-        openBtn.addEventListener('click', () => {
-            dialog1.showModal();
-        });
-
-        next1.addEventListener('click', () => {
-            dialog1.close();
-            dialog2.showModal();
-        });
-
-        next2.addEventListener('click', () => {
-            dialog2.close();
-            dialog3.showModal();
-        });
-
-        next3.addEventListener('click', () => {
-            dialog3.close();
-            afterLink.classList.add('is-visible');
-            afterLink.focus();
-        });
-
-        [
-            [cancel1, dialog1],
-            [cancel2, dialog2],
-            [cancel3, dialog3]
-        ].forEach(([btn, dialogEl]) => {
-            btn.addEventListener('click', () => {
-                dialogEl.close();
-                openBtn.focus();
-            });
-        });
-    </script>
-</body>
-</html>
+                const clicked
