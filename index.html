@@ -22,8 +22,8 @@
             font-weight: 400;
             font-style: normal;
         }
-   
- .audio-stage {
+
+        .audio-stage {
             position: fixed;
             right: 12px;
             bottom: 12px;
@@ -41,6 +41,7 @@
             width: 100%;
             height: 26px;
             filter: invert(1);
+        }
 
         .vt323-regular {
             font-family: "VT323", monospace;
@@ -48,29 +49,32 @@
             font-style: normal;
         }
 
+        /* Cat placed in the bottom middle with no box */
         #openBtn {
             position: fixed;
-            bottom: 20px;
+            bottom: 24px; /* increase to move UP, decrease toward 0 to move DOWN */
             left: 50%;
             transform: translateX(-50%);
-            background: none;
+            background: transparent;
             border: none;
+            outline: none;
+            box-shadow: none;
             padding: 0;
             cursor: pointer;
             transition: transform 0.15s ease;
+        }
+
+        #openBtn img {
+            display: block;
+            max-width: min(320px, 60vw);
+            height: auto;
+            mix-blend-mode: multiply;
         }
 
         #openBtn:hover,
         #openBtn:focus-visible {
             transform: translateX(-50%) scale(1.04);
         }
-
-	      #openBtn {
-	    position: fixed;
-	    bottom: 120px; /* increase to move UP, decrease toward 0 to move DOWN */
-	    left: 50%;
-	    transform: translateX(-50%);
-	}
 
         /* Top-right link, hidden until dialog closes */
         #afterLink {
@@ -119,7 +123,7 @@
     </style>
 </head>
 <body>
-<div class="audio-stage">
+    <div class="audio-stage">
         <audio controls autoplay src="https://ashancient.github.io/4a/h.mp3" preload="metadata"></audio>
     </div>
 
@@ -167,6 +171,5 @@
             afterLink.style.display = 'block';
         });
     </script>
-
 </body>
 </html>
