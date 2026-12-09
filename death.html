@@ -11,6 +11,8 @@
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/death.png');
             --btn-width: 120px;
+            --dt-width: clamp(240px, 55vw, 520px);
+            --dt-opacity: 0.78;
             --blur-amount: 6px;
         }
 
@@ -64,7 +66,20 @@
             transform: scale(1.04);
         }
 
-        #openBtn img,
+        #openBtn img {
+            display: block;
+            width: var(--dt-width);
+            max-width: 90vw;
+            height: auto;
+            opacity: var(--dt-opacity);
+            transition: opacity 0.2s ease;
+        }
+
+        #openBtn:hover img,
+        #openBtn:focus-visible img {
+            opacity: 0.9;
+        }
+
         #afterLink img {
             display: block;
             width: var(--btn-width);
@@ -133,40 +148,4 @@
     <dialog id="myDialog">
       
         <p class="vt323-regular"> It is dark and cold. Your heart beat echoes in your soul. The snow seeps into your skin. The sky is dark now. What if you just laid back. It may be cold but the powder would be so soft. You look up into the darkness. Something is standing over you but it's too much effort to make it out. Your suffering is over, the wind stops and all you hear is the wheezing of your lungs as you draw in one last breath. </p>
-        <button type="button" id="closeBtn">Close</button>
-    </dialog>
-
-    <script>
-        const dialog = document.getElementById('myDialog');
-        const afterLink = document.getElementById('afterLink');
-
-        document.getElementById('openBtn').addEventListener('click', () => {
-            dialog.showModal();
-        });
-
-        document.getElementById('closeBtn').addEventListener('click', () => {
-            dialog.close();
-        });
-
-        // Close when clicking outside the dialog box (on the backdrop)
-        dialog.addEventListener('click', (e) => {
-            if (e.target !== dialog) return;
-
-            const rect = dialog.getBoundingClientRect();
-            const clickedOutside =
-                e.clientX < rect.left ||
-                e.clientX > rect.right ||
-                e.clientY < rect.top ||
-                e.clientY > rect.bottom;
-
-            if (clickedOutside) {
-                dialog.close();
-            }
-        });
-
-        dialog.addEventListener('close', () => {
-            afterLink.style.display = 'block';
-        });
-    </script>
-</body>
-</html>
+        <button type="button" id="closeBtn
