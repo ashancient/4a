@@ -26,31 +26,22 @@
         }
 
         .audio-stage {
-            position: relative;
-            display: inline-block;
-        }
-
-        .audio-stage img {
-            display: block;
-            max-width: 320px;
-            height: auto;
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            z-index: 20;
+            width: 190px;
+            padding: 4px;
+            background: #000000;
+            border: 1px solid #000000;
+            transform: scale(0.75);
+            transform-origin: bottom right;
         }
 
         .audio-stage audio {
-            position: absolute;
-            left: 12px;
-            right: 12px;
-            bottom: 12px;
-            width: calc(100% - 24px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-        }
-
-        .audio-stage:hover audio,
-        .audio-stage:focus-within audio {
-            opacity: 1;
-            pointer-events: auto;
+            display: block;
+            width: 100%;
+            height: 26px;
         }
 
         #openBtn {
@@ -139,7 +130,6 @@
 </head>
 <body>
     <div class="audio-stage">
-     
         <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
     </div>
 
@@ -179,7 +169,7 @@
         <div class="dialog-actions">
             <button type="button" id="next3" class="btn-continue">Continue</button>
             <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
-        </div> 
+        </div>
     </dialog>
 
     <script>
@@ -193,4 +183,19 @@
             dialogEl.addEventListener('click', (e) => {
                 if (e.target !== dialogEl) return;
                 const rect = dialogEl.getBoundingClientRect();
-                const clicked
+                const clickedInside =
+                    e.clientX >= rect.left &&
+                    e.clientX <= rect.right &&
+                    e.clientY >= rect.top &&
+                    e.clientY <= rect.bottom;
+
+                if (!clickedInside) {
+                    dialogEl.close();
+                }
+            });
+        }
+
+        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
+    </script>
+</body>
+</html>
