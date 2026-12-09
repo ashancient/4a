@@ -1,254 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-    <style>
-        :root {
-	    --bg-image: url('https://ashancient.github.io/4a/images/tech.png');
-	    --btn-width: 400px; 
-	    --blur-amount: 6px;
-	}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1</title>
+  <style>
+    :root {
+      --bg-dark: #14090b;
+      --bar-rest-bg: rgba(18, 12, 15, 0.28);
+      --bar-active-bg: rgba(18, 12, 15, 0.88);
+      --bar-border: rgba(255, 255, 255, 0.08);
+      --bar-active-border: rgba(255, 255, 255, 0.22);
+      --text-muted: rgba(255, 255, 255, 0.72);
+      --text-bright: rgba(255, 255, 255, 0.94);
+    }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
-           font-family: "VT323", monospace;
-            font-weight: 400;
-            font-style: normal;
-            display: grid;
-            place-items: center;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        #openBtn {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            transition: transform 0.15s ease;
-        }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-bright);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-        #openBtn:hover,
-        #openBtn:focus-visible {
-            transform: scale(1.04);
-        }
+    .scene {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 16px 48px;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(to bottom, rgba(16, 7, 9, 0.35), rgba(10, 5, 7, 0.55)),
+        url("background-scene.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
 
-        #openBtn img,
-        #afterLink img {
-            display: block;
-            width: var(--btn-width);
-            height: auto;
-        }
+    /* Covert floating audio bar */
+    .covert-player {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bar-rest-bg);
+      border: 1px solid var(--bar-border);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0.26;
+      transition:
+        opacity 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
 
-        /* Top-right link, hidden until the 3 chained dialogs finish */
-        #afterLink {
-            display: none;
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            transition: transform 0.15s ease;
-        }
+    .covert-player:hover,
+    .covert-player:focus-within,
+    .covert-player.is-dragging {
+      opacity: 0.96;
+      background: var(--bar-active-bg);
+      border-color: var(--bar-active-border);
+    }
 
-        #afterLink:hover,
-        #afterLink:focus-visible {
-            transform: scale(1.04);
-         }
+    .cp-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      color: var(--text-bright);
+      font-size: 12px;
+      line-height: 1;
+      padding: 3px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
 
-        dialog::backdrop {
-            background: rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(var(--blur-amount));
-        }
+    .cp-btn:hover,
+    .cp-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
 
-	        dialog {
-	    width: calc(100% - 40px);
-	    max-width: 400px;
-	    border: none;
-	    border-radius: 0;
-	    padding: 24px;
-	    background-color: #000000;
-	    color: #52c912;
-	    text-align: left;
-	}
+    .cp-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+    }
 
-        .dialog-actions {
-            margin-top: 16px;
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
+    .cp-seek {
+      width: 84px;
+      height: 3px;
+      margin: 0;
+      accent-color: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+    }
 
-        .btn-continue,
-        .btn-cancel {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 15px;
-            cursor: pointer;
-        }
+    /* Main visual centerpiece */
+    .stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 100%;
+    }
 
-        .btn-continue {
-            background: #000000;
-            color: #52c912;
-        }
+    .character-art {
+      display: block;
+      max-width: min(440px, 82vw);
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+    }
 
-        .btn-cancel {
-            background: #000000;
-            color: #52c912;
-        }
+    .dialog-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: rgba(18, 12, 15, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-bright);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
 
-        .btn-continue:focus-visible,
-        .btn-cancel:focus-visible {
-            outline: 2px solid #04aa6d;
-            outline-offset: 3px;
-        }
-    </style>
+    .dialog-trigger:hover,
+    .dialog-trigger:focus-visible {
+      background: rgba(35, 22, 28, 0.9);
+      border-color: rgba(255, 255, 255, 0.35);
+      outline: none;
+    }
+  </style>
 </head>
 <body>
-  <audio controls autoplay>
-  <source src="https://ashancient.github.io/4a/tech.mp3" type="audio/mpeg">
-   Your browser does not support the audio element.
-  </audio>
+  <main class="scene">
+    <div class="covert-player" id="covertPlayer" role="region" aria-label="Audio player">
+      <audio id="audioEl" src="your-audio.mp3" preload="metadata"></audio>
 
-    <button type="button" id="openBtn">
-        <img src="https://ashancient.github.io/4a/images/tt.png" alt="Start dialog chain">
-    </button>
+      <button type="button" class="cp-btn" id="playBtn" aria-label="Pause">❚❚</button>
 
-    <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page"
-	style="width:100px;height:400px;">
-    </a>
+      <span class="cp-time" id="timeReadout">0:00 / 0:00</span>
 
-    <!-- Dialog 1 -->
-    <dialog id="dialog1">
-        <h2>Step 1</h2>
-        <p id="dialog1Message">First simple dialog box before continuing.</p>
-        <div class="dialog-actions">
-            <button type="button" id="next1" class="btn-continue">Continue</button>
-            <button type="button" id="cancel1" class="btn-cancel">Cancel</button>
-        </div>
-    </dialog>
+      <input
+        type="range"
+        class="cp-seek"
+        id="seekBar"
+        value="0"
+        min="0"
+        max="100"
+        step="0.1"
+        aria-label="Seek timeline"
+      />
 
-    <!-- Dialog 2 -->
-    <dialog id="dialog2">
-        <h2>Step 2</h2>
-        <p>Second simple dialog box before continuing.</p>
-        <div class="dialog-actions">
-            <button type="button" id="next2" class="btn-continue">Continue</button>
-            <button type="button" id="cancel2" class="btn-cancel">Cancel</button>
-        </div>
-    </dialog>
+      <button type="button" class="cp-btn" id="muteBtn" aria-label="Mute">🔊</button>
+    </div>
 
-    <!-- Dialog 3 -->
-    <dialog id="dialog3">
-        <h2>Step 3</h2>
-        <p>Third simple dialog box before continuing.</p>
-        <div class="dialog-actions">
-            <button type="button" id="next3" class="btn-continue">Continue</button>
-            <button type="button" id="cancel3" class="btn-cancel">Cancel</button>
-        </div>
-    </dialog>
+    <div class="stage">
+      <img
+        class="character-art"
+        src="character-art.png"
+        alt="Illustrated character in dark surroundings"
+      />
 
-    <script>
-        const dialog1 = document.getElementById('dialog1');
-        const dialog2 = document.getElementById('dialog2');
-        const dialog3 = document.getElementById('dialog3');
-        const dialog1Message = document.getElementById('dialog1Message');
-        const afterLink = document.getElementById('afterLink');
+      <a class="dialog-trigger" href="dialog-chain.html" id="startDialogLink">
+        Start dialog chain
+      </a>
+    </div>
+  </main>
 
-        function enableBackdropClose(dialogEl) {
-            dialogEl.addEventListener('click', (e) => {
-                if (e.target !== dialogEl) return;
-                const rect = dialogEl.getBoundingClientRect();
-                const clickedOutside =
-                    e.clientX < rect.left ||
-                    e.clientX > rect.right ||
-                    e.clientY < rect.top ||
-                    e.clientY > rect.bottom;
+  <script>
+    const audio = document.getElementById("audioEl");
+    const player = document.getElementById("covertPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const seekBar = document.getElementById("seekBar");
+    const timeReadout = document.getElementById("timeReadout");
 
-                if (clickedOutside) {
-                    dialogEl.close('cancel');
-                }
-            });
-        }
+    let isSeeking = false;
 
-        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
 
-        function openSimpleDialog(dialogEl, nextId, cancelId, onContinue) {
-            let continued = false;
-            let settled = false;
+    function updateReadout(currentSec, totalSec) {
+      timeReadout.textContent = `${formatTime(currentSec)} / ${formatTime(totalSec)}`;
+    }
 
-            const nextBtn = document.getElementById(nextId);
-            const cancelBtn = document.getElementById(cancelId);
+    function syncFromAudio() {
+      const duration = audio.duration || 0;
+      const current = audio.currentTime || 0;
+      if (!isSeeking && duration > 0) {
+        seekBar.value = String((current / duration) * 100);
+      }
+      updateReadout(current, duration);
+    }
 
-            const cleanup = () => {
-                dialogEl.removeEventListener('close', handleClose);
-                nextBtn.removeEventListener('click', handleContinue);
-                cancelBtn.removeEventListener('click', handleCancel);
-            };
+    function syncPlayState() {
+      const isPlaying = !audio.paused && !audio.ended;
+      playBtn.textContent = isPlaying ? "❚❚" : "▶";
+      playBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+    }
 
-            const handleContinue = () => {
-                if (settled) return;
-                settled = true;
-                continued = true;
-                cleanup();
-                dialogEl.close('continue');
-                if (typeof onContinue === 'function') onContinue();
-            };
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
 
-            const handleCancel = () => {
-                if (settled) return;
-                settled = true;
-                continued = false;
-                cleanup();
-                dialogEl.close('cancel');
-            };
+    muteBtn.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
+    });
 
-            const handleClose = () => {
-                if (settled) return;
-                settled = true;
-                cleanup();
-            };
+    seekBar.addEventListener("pointerdown", () => {
+      isSeeking = true;
+      player.classList.add("is-dragging");
+    });
 
-            nextBtn.addEventListener('click', handleContinue);
-            cancelBtn.addEventListener('click', handleCancel);
-            dialogEl.addEventListener('close', handleClose);
+    seekBar.addEventListener("input", () => {
+      if (!audio.duration) return;
+      const previewTime = (Number(seekBar.value) / 100) * audio.duration;
+      updateReadout(previewTime, audio.duration);
+    });
 
-            dialogEl.showModal();
-        }
+    function finishSeek() {
+      if (!isSeeking) return;
+      if (audio.duration) {
+        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+      }
+      isSeeking = false;
+      player.classList.remove("is-dragging");
+    }
 
-        function startThreeDialogs() {
-            dialog1Message.textContent = 'First simple dialog box before continuing.';
-            openSimpleDialog(dialog1, 'next1', 'cancel1', () => {
-                openSimpleDialog(dialog2, 'next2', 'cancel2', () => {
-                    openSimpleDialog(dialog3, 'next3', 'cancel3', () => {
-                        afterLink.style.display = 'block';
-                    });
-                });
-            });
-        }
+    seekBar.addEventListener("change", finishSeek);
+    seekBar.addEventListener("pointerup", finishSeek);
 
-        document.getElementById('openBtn').addEventListener('click', startThreeDialogs);
+    audio.addEventListener("loadedmetadata", syncFromAudio);
+    audio.addEventListener("timeupdate", syncFromAudio);
+    audio.addEventListener("play", syncPlayState);
+    audio.addEventListener("pause", syncPlayState);
+    audio.addEventListener("ended", syncPlayState);
 
-        // Quick check in case war.html isn't uploaded yet
-        afterLink.addEventListener('click', async (e) => {
-            try {
-                const res = await fetch(afterLink.href, { method: 'HEAD' });
-                if (!res.ok) {
-                    e.preventDefault();
-                    dialog1Message.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
-                    dialog1.showModal();
-                }
-            } catch (_) {
-                // Allow normal navigation if offline or restricted by CORS
-            }
-        });
-    </script>
-
+    syncPlayState();
+    syncFromAudio();
+  </script>
 </body>
 </html>
