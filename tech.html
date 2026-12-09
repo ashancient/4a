@@ -7,11 +7,16 @@
   <style>
     :root {
       --bg-dark: #14090b;
-      --bar-rest-bg: rgba(18, 12, 15, 0.28);
-      --bar-active-bg: rgba(18, 12, 15, 0.88);
-      --bar-border: rgba(255, 255, 255, 0.08);
-      --bar-active-border: rgba(255, 255, 255, 0.22);
-      --text-muted: rgba(255, 255, 255, 0.72);
+      --bar-bg-rest: rgba(14, 8, 10, 0.18);
+      --bar-bg-active: rgba(16, 9, 12, 0.9);
+      --bar-border-rest: rgba(255, 255, 255, 0.04);
+      --bar-border-active: rgba(255, 255, 255, 0.18);
+      --bar-rest-opacity: 0.02;
+      --bar-playing-opacity: 0.06;
+      --bar-reveal-opacity: 0.96;
+      --bar-height: 28px;
+      --seek-width: 72px;
+      --text-muted: rgba(255, 255, 255, 0.65);
       --text-bright: rgba(255, 255, 255, 0.94);
     }
 
@@ -49,36 +54,42 @@
       overflow-x: hidden;
     }
 
-    /* Covert floating audio bar */
+    /* Stealth audio bar */
     .covert-player {
       position: fixed;
-      top: 18px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(-4px);
       z-index: 30;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 11px;
+      gap: 6px;
+      height: var(--bar-height);
+      padding: 0 10px;
       border-radius: 999px;
-      background: var(--bar-rest-bg);
-      border: 1px solid var(--bar-border);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      opacity: 0.26;
+      background: var(--bar-bg-rest);
+      border: 1px solid var(--bar-border-rest);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: var(--bar-rest-opacity);
       transition:
-        opacity 180ms ease,
-        background-color 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease;
+        opacity 220ms ease,
+        background-color 200ms ease,
+        border-color 200ms ease,
+        transform 220ms ease;
     }
 
-    .covert-player:hover,
+    .covert-player.is-playing:not(.is-revealed):not(:focus-within):not(.is-dragging) {
+      opacity: var(--bar-playing-opacity);
+    }
+
+    .covert-player.is-revealed,
     .covert-player:focus-within,
     .covert-player.is-dragging {
-      opacity: 0.96;
-      background: var(--bar-active-bg);
-      border-color: var(--bar-active-border);
+      opacity: var(--bar-reveal-opacity);
+      transform: translateX(-50%) translateY(0);
+      background: var(--bar-bg-active);
+      border-color: var(--bar-border-active);
     }
 
     .cp-btn {
@@ -86,32 +97,36 @@
       background: transparent;
       border: 0;
       color: var(--text-bright);
-      font-size: 12px;
+      font-size: 10px;
       line-height: 1;
       padding: 3px 4px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
+      opacity: 0.88;
+      transition: background-color 140ms ease, opacity 140ms ease;
     }
 
     .cp-btn:hover,
     .cp-btn:focus-visible {
       background: rgba(255, 255, 255, 0.12);
+      opacity: 1;
       outline: none;
     }
 
     .cp-time {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
+      font-size: 10px;
+      letter-spacing: 0.02em;
       color: var(--text-muted);
       white-space: nowrap;
       user-select: none;
     }
 
     .cp-seek {
-      width: 84px;
-      height: 3px;
-      margin: 0;
-      accent-color: rgba(255, 255, 255, 0.88);
+      width: var(--seek-width);
+      height: 2px;
+      margin: 0 2px;
+      accent-color: rgba(255, 255, 255, 0.9);
       cursor: pointer;
     }
 
@@ -164,7 +179,7 @@
     <div class="covert-player" id="covertPlayer" role="region" aria-label="Audio player">
       <audio id="audioEl" src="your-audio.mp3" preload="metadata"></audio>
 
-      <button type="button" class="cp-btn" id="playBtn" aria-label="Pause">❚❚</button>
+      <button type="button" class="cp-btn" id="playBtn" aria-label="Play">▶</button>
 
       <span class="cp-time" id="timeReadout">0:00 / 0:00</span>
 
@@ -196,6 +211,12 @@
   </main>
 
   <script>
+    const CONFIG = {
+      topTriggerHeight: 72,
+      seekStep: 5,
+      shortcutFlashMs: 1200
+    };
+
     const audio = document.getElementById("audioEl");
     const player = document.getElementById("covertPlayer");
     const playBtn = document.getElementById("playBtn");
@@ -204,6 +225,11 @@
     const timeReadout = document.getElementById("timeReadout");
 
     let isSeeking = false;
+    let pointerInTopZone = false;
+    let shortcutRevealed = false;
+    let shortcutTimer = null;
+    let lastPointerX = -1;
+    let lastPointerY = -1;
 
     function formatTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -214,6 +240,60 @@
 
     function updateReadout(currentSec, totalSec) {
       timeReadout.textContent = `${formatTime(currentSec)} / ${formatTime(totalSec)}`;
+    }
+
+    function isPointerOverPlayer() {
+      const rect = player.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        lastPointerX >= rect.left &&
+        lastPointerX <= rect.right &&
+        lastPointerY >= rect.top &&
+        lastPointerY <= rect.bottom
+      );
+    }
+
+    function updateRevealState() {
+      const shouldReveal =
+        pointerInTopZone ||
+        shortcutRevealed ||
+        isSeeking ||
+        player.contains(document.activeElement) ||
+        isPointerOverPlayer();
+
+      player.classList.toggle("is-revealed", shouldReveal);
+    }
+
+    function flashRevealForShortcut() {
+      shortcutRevealed = true;
+      updateRevealState();
+      clearTimeout(shortcutTimer);
+      shortcutTimer = setTimeout(() => {
+        shortcutRevealed = false;
+        updateRevealState();
+      }, CONFIG.shortcutFlashMs);
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    }
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
+    }
+
+    function seekBy(deltaSeconds) {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const nextTime = Math.min(Math.max(audio.currentTime + deltaSeconds, 0), audio.duration);
+      audio.currentTime = nextTime;
+      syncFromAudio();
+      flashRevealForShortcut();
     }
 
     function syncFromAudio() {
@@ -227,34 +307,22 @@
 
     function syncPlayState() {
       const isPlaying = !audio.paused && !audio.ended;
+      player.classList.toggle("is-playing", isPlaying);
       playBtn.textContent = isPlaying ? "❚❚" : "▶";
       playBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
     }
 
-    playBtn.addEventListener("click", () => {
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
-      }
-    });
-
-    muteBtn.addEventListener("click", () => {
-      audio.muted = !audio.muted;
-      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
-      muteBtn.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
-    });
-
-    seekBar.addEventListener("pointerdown", () => {
+    function startSeek() {
       isSeeking = true;
       player.classList.add("is-dragging");
-    });
+      updateRevealState();
+    }
 
-    seekBar.addEventListener("input", () => {
+    function previewSeek() {
       if (!audio.duration) return;
       const previewTime = (Number(seekBar.value) / 100) * audio.duration;
       updateReadout(previewTime, audio.duration);
-    });
+    }
 
     function finishSeek() {
       if (!isSeeking) return;
@@ -263,288 +331,65 @@
       }
       isSeeking = false;
       player.classList.remove("is-dragging");
+      updateRevealState();
     }
 
-    seekBar.addEventListener("change", finishSeek);
-    seekBar.addEventListener("pointerup", finishSeek);
+    // Reveal trigger listeners
+    document.addEventListener("pointermove", (e) => {
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      pointerInTopZone = e.clientY >= 0 && e.clientY <= CONFIG.topTriggerHeight;
+      updateRevealState();
+    });
 
-    audio.addEventListener("loadedmetadata", syncFromAudio);
-    audio.addEventListener("timeupdate", syncFromAudio);
-    audio.addEventListener("play", syncPlayState);
-    audio.addEventListener("pause", syncPlayState);
-    audio.addEventListener("ended", syncPlayState);
+    document.addEventListener("pointerleave", () => {
+      pointerInTopZone = false;
+      lastPointerX = -1;
+      lastPointerY = -1;
+      updateRevealState();
+    });
 
-    syncPlayState();
-    syncFromAudio();
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1</title>
-  <style>
-    :root {
-      --bg-dark: #14090b;
-      --bar-rest-bg: rgba(18, 12, 15, 0.28);
-      --bar-active-bg: rgba(18, 12, 15, 0.88);
-      --bar-border: rgba(255, 255, 255, 0.08);
-      --bar-active-border: rgba(255, 255, 255, 0.22);
-      --text-muted: rgba(255, 255, 255, 0.72);
-      --text-bright: rgba(255, 255, 255, 0.94);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg-dark);
-      color: var(--text-bright);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    .scene {
-      position: relative;
-      min-height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 72px 16px 48px;
-      background-color: var(--bg-dark);
-      background-image:
-        linear-gradient(to bottom, rgba(16, 7, 9, 0.35), rgba(10, 5, 7, 0.55)),
-        url("background-scene.png");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      image-rendering: pixelated;
-      overflow-x: hidden;
-    }
-
-    /* Covert floating audio bar */
-    .covert-player {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--bar-rest-bg);
-      border: 1px solid var(--bar-border);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      opacity: 0.26;
-      transition:
-        opacity 180ms ease,
-        background-color 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease;
-    }
-
-    .covert-player:hover,
-    .covert-player:focus-within,
-    .covert-player.is-dragging {
-      opacity: 0.96;
-      background: var(--bar-active-bg);
-      border-color: var(--bar-active-border);
-    }
-
-    .cp-btn {
-      appearance: none;
-      background: transparent;
-      border: 0;
-      color: var(--text-bright);
-      font-size: 12px;
-      line-height: 1;
-      padding: 3px 4px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .cp-btn:hover,
-    .cp-btn:focus-visible {
-      background: rgba(255, 255, 255, 0.12);
-      outline: none;
-    }
-
-    .cp-time {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      user-select: none;
-    }
-
-    .cp-seek {
-      width: 84px;
-      height: 3px;
-      margin: 0;
-      accent-color: rgba(255, 255, 255, 0.88);
-      cursor: pointer;
-    }
-
-    /* Main visual centerpiece */
-    .stage {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      max-width: 100%;
-    }
-
-    .character-art {
-      display: block;
-      max-width: min(440px, 82vw);
-      max-height: 68vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
-    }
-
-    .dialog-trigger {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 14px;
-      border-radius: 6px;
-      background: rgba(18, 12, 15, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text-bright);
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-      transition: background-color 160ms ease, border-color 160ms ease;
-    }
-
-    .dialog-trigger:hover,
-    .dialog-trigger:focus-visible {
-      background: rgba(35, 22, 28, 0.9);
-      border-color: rgba(255, 255, 255, 0.35);
-      outline: none;
-    }
-  </style>
-</head>
-<body>
-  <main class="scene">
-    <div class="covert-player" id="covertPlayer" role="region" aria-label="Audio player">
-      <audio id="audioEl" src="your-audio.mp3" preload="metadata"></audio>
-
-      <button type="button" class="cp-btn" id="playBtn" aria-label="Pause">❚❚</button>
-
-      <span class="cp-time" id="timeReadout">0:00 / 0:00</span>
-
-      <input
-        type="range"
-        class="cp-seek"
-        id="seekBar"
-        value="0"
-        min="0"
-        max="100"
-        step="0.1"
-        aria-label="Seek timeline"
-      />
-
-      <button type="button" class="cp-btn" id="muteBtn" aria-label="Mute">🔊</button>
-    </div>
-
-    <div class="stage">
-      <img
-        class="character-art"
-        src="character-art.png"
-        alt="Illustrated character in dark surroundings"
-      />
-
-      <a class="dialog-trigger" href="dialog-chain.html" id="startDialogLink">
-        Start dialog chain
-      </a>
-    </div>
-  </main>
-
-  <script>
-    const audio = document.getElementById("audioEl");
-    const player = document.getElementById("covertPlayer");
-    const playBtn = document.getElementById("playBtn");
-    const muteBtn = document.getElementById("muteBtn");
-    const seekBar = document.getElementById("seekBar");
-    const timeReadout = document.getElementById("timeReadout");
-
-    let isSeeking = false;
-
-    function formatTime(seconds) {
-      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-      const mins = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
-      return `${mins}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function updateReadout(currentSec, totalSec) {
-      timeReadout.textContent = `${formatTime(currentSec)} / ${formatTime(totalSec)}`;
-    }
-
-    function syncFromAudio() {
-      const duration = audio.duration || 0;
-      const current = audio.currentTime || 0;
-      if (!isSeeking && duration > 0) {
-        seekBar.value = String((current / duration) * 100);
-      }
-      updateReadout(current, duration);
-    }
-
-    function syncPlayState() {
-      const isPlaying = !audio.paused && !audio.ended;
-      playBtn.textContent = isPlaying ? "❚❚" : "▶";
-      playBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
-    }
-
-    playBtn.addEventListener("click", () => {
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      } else {
-        audio.pause();
+    document.addEventListener("pointerdown", (e) => {
+      if (!player.contains(e.target) && document.activeElement && player.contains(document.activeElement)) {
+        document.activeElement.blur();
       }
     });
 
-    muteBtn.addEventListener("click", () => {
-      audio.muted = !audio.muted;
-      muteBtn.textContent = audio.muted ? "🔇" : "🔊";
-      muteBtn.setAttribute("aria-label", audio.muted ? "Unmute" : "Mute");
-    });
+    player.addEventListener("focusin", updateRevealState);
+    player.addEventListener("focusout", () => requestAnimationFrame(updateRevealState));
 
-    seekBar.addEventListener("pointerdown", () => {
-      isSeeking = true;
-      player.classList.add("is-dragging");
-    });
-
-    seekBar.addEventListener("input", () => {
-      if (!audio.duration) return;
-      const previewTime = (Number(seekBar.value) / 100) * audio.duration;
-      updateReadout(previewTime, audio.duration);
-    });
-
-    function finishSeek() {
-      if (!isSeeking) return;
-      if (audio.duration) {
-        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) {
+        return;
       }
-      isSeeking = false;
-      player.classList.remove("is-dragging");
-    }
 
+      if (e.code === "Space") {
+        if (tag === "BUTTON") return;
+        e.preventDefault();
+        togglePlay();
+        flashRevealForShortcut();
+      } else if (e.key === "ArrowLeft") {
+        if (document.activeElement === seekBar) return;
+        e.preventDefault();
+        seekBy(-CONFIG.seekStep);
+      } else if (e.key === "ArrowRight") {
+        if (document.activeElement === seekBar) return;
+        e.preventDefault();
+        seekBy(CONFIG.seekStep);
+      } else if (e.key === "m" || e.key === "M") {
+        toggleMute();
+        flashRevealForShortcut();
+      }
+    });
+
+    // Playback & scrubbing listeners
+    playBtn.addEventListener("click", togglePlay);
+    muteBtn.addEventListener("click", toggleMute);
+
+    seekBar.addEventListener("pointerdown", startSeek);
+    seekBar.addEventListener("input", previewSeek);
     seekBar.addEventListener("change", finishSeek);
     seekBar.addEventListener("pointerup", finishSeek);
 
