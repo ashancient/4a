@@ -9,20 +9,48 @@
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     <style>
         :root {
-	    --bg-image: url('https://ashancient.github.io/4a/images/tech.png');
-	    --btn-width: 400px; 
-	    --blur-amount: 6px;
-	}
+            --bg-image: url('https://ashancient.github.io/4a/images/tech.png');
+            --btn-width: 400px;
+            --blur-amount: 6px;
+        }
 
         body {
             margin: 0;
             min-height: 100vh;
             background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
-           font-family: "VT323", monospace;
+            font-family: "VT323", monospace;
             font-weight: 400;
             font-style: normal;
             display: grid;
             place-items: center;
+        }
+
+        .audio-stage {
+            position: relative;
+            display: inline-block;
+        }
+
+        .audio-stage img {
+            display: block;
+            max-width: 320px;
+            height: auto;
+        }
+
+        .audio-stage audio {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            width: calc(100% - 24px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .audio-stage:hover audio,
+        .audio-stage:focus-within audio {
+            opacity: 1;
+            pointer-events: auto;
         }
 
         #openBtn {
@@ -57,23 +85,23 @@
         #afterLink:hover,
         #afterLink:focus-visible {
             transform: scale(1.04);
-         }
+        }
 
         dialog::backdrop {
             background: rgba(0, 0, 0, 0.45);
             backdrop-filter: blur(var(--blur-amount));
         }
 
-	        dialog {
-	    width: calc(100% - 40px);
-	    max-width: 400px;
-	    border: none;
-	    border-radius: 0;
-	    padding: 24px;
-	    background-color: #000000;
-	    color: #52c912;
-	    text-align: left;
-	}
+        dialog {
+            width: calc(100% - 40px);
+            max-width: 400px;
+            border: none;
+            border-radius: 0;
+            padding: 24px;
+            background-color: #000000;
+            color: #52c912;
+            text-align: left;
+        }
 
         .dialog-actions {
             margin-top: 16px;
@@ -110,18 +138,10 @@
     </style>
 </head>
 <body>
-  <audio controls autoplay>
-  <source src="https://ashancient.github.io/4a/tech.mp3" type="audio/mpeg">
-   Your browser does not support the audio element.
-<audio id="track" src="audio.mp3" preload="metadata"></audio>
-
-<button id="play-btn" type="button" aria-label="Play audio" aria-pressed="false">
-  Play
-</button>
-</button>
-
-  </audio>
-
+    <div class="audio-stage">
+        <img src="https://ashancient.github.io/4a/images/tech.png" alt="Artwork">
+        <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
+    </div>
 
     <button type="button" id="openBtn">
         <img src="https://ashancient.github.io/4a/images/tt.png" alt="Start dialog chain">
@@ -129,7 +149,7 @@
 
     <a id="afterLink" href="https://ashancient.github.io/4a/war.html">
         <img src="https://ashancient.github.io/4a/images/bf.png" alt="Go to war page"
-	style="width:100px;height:400px;">
+            style="width:100px;height:400px;">
     </a>
 
     <!-- Dialog 1 -->
@@ -257,6 +277,5 @@
             }
         });
     </script>
-
 </body>
 </html>
