@@ -25,32 +25,8 @@
             place-items: center;
         }
 
-        .audio-stage {
-            position: relative;
-            display: inline-block;
-        }
-
-        .audio-stage img {
-            display: block;
-            max-width: 320px;
-            height: auto;
-        }
-
-        .audio-stage audio {
-            position: absolute;
-            left: 12px;
-            right: 12px;
-            bottom: 12px;
-            width: calc(100% - 24px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-        }
-
-        .audio-stage:hover audio,
-        .audio-stage:focus-within audio {
-            opacity: 1;
-            pointer-events: auto;
+        #bg-audio {
+            display: none;
         }
 
         #openBtn {
@@ -138,10 +114,7 @@
     </style>
 </head>
 <body>
-    <div class="audio-stage">
-        <img src="https://ashancient.github.io/4a/images/tech.png" alt="Artwork">
-        <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
-    </div>
+    <audio id="bg-audio" src="track.mp3" preload="auto"></audio>
 
     <button type="button" id="openBtn">
         <img src="https://ashancient.github.io/4a/images/tt.png" alt="Start dialog chain">
@@ -183,99 +156,9 @@
     </dialog>
 
     <script>
-        const dialog1 = document.getElementById('dialog1');
-        const dialog2 = document.getElementById('dialog2');
-        const dialog3 = document.getElementById('dialog3');
-        const dialog1Message = document.getElementById('dialog1Message');
-        const afterLink = document.getElementById('afterLink');
-
-        function enableBackdropClose(dialogEl) {
-            dialogEl.addEventListener('click', (e) => {
-                if (e.target !== dialogEl) return;
-                const rect = dialogEl.getBoundingClientRect();
-                const clickedOutside =
-                    e.clientX < rect.left ||
-                    e.clientX > rect.right ||
-                    e.clientY < rect.top ||
-                    e.clientY > rect.bottom;
-
-                if (clickedOutside) {
-                    dialogEl.close('cancel');
-                }
-            });
-        }
-
-        [dialog1, dialog2, dialog3].forEach(enableBackdropClose);
-
-        function openSimpleDialog(dialogEl, nextId, cancelId, onContinue) {
-            let continued = false;
-            let settled = false;
-
-            const nextBtn = document.getElementById(nextId);
-            const cancelBtn = document.getElementById(cancelId);
-
-            const cleanup = () => {
-                dialogEl.removeEventListener('close', handleClose);
-                nextBtn.removeEventListener('click', handleContinue);
-                cancelBtn.removeEventListener('click', handleCancel);
-            };
-
-            const handleContinue = () => {
-                if (settled) return;
-                settled = true;
-                continued = true;
-                cleanup();
-                dialogEl.close('continue');
-                if (typeof onContinue === 'function') onContinue();
-            };
-
-            const handleCancel = () => {
-                if (settled) return;
-                settled = true;
-                continued = false;
-                cleanup();
-                dialogEl.close('cancel');
-            };
-
-            const handleClose = () => {
-                if (settled) return;
-                settled = true;
-                cleanup();
-            };
-
-            nextBtn.addEventListener('click', handleContinue);
-            cancelBtn.addEventListener('click', handleCancel);
-            dialogEl.addEventListener('close', handleClose);
-
-            dialogEl.showModal();
-        }
-
-        function startThreeDialogs() {
-            dialog1Message.textContent = 'First simple dialog box before continuing.';
-            openSimpleDialog(dialog1, 'next1', 'cancel1', () => {
-                openSimpleDialog(dialog2, 'next2', 'cancel2', () => {
-                    openSimpleDialog(dialog3, 'next3', 'cancel3', () => {
-                        afterLink.style.display = 'block';
-                    });
-                });
-            });
-        }
-
-        document.getElementById('openBtn').addEventListener('click', startThreeDialogs);
-
-        // Quick check in case war.html isn't uploaded yet
-        afterLink.addEventListener('click', async (e) => {
-            try {
-                const res = await fetch(afterLink.href, { method: 'HEAD' });
-                if (!res.ok) {
-                    e.preventDefault();
-                    dialog1Message.textContent = `Could not reach war.html (status ${res.status}). Check that /4a/war.html exists on GitHub Pages.`;
-                    dialog1.showModal();
-                }
-            } catch (_) {
-                // Allow normal navigation if offline or restricted by CORS
-            }
+        const audio = document.getElementById("bg-audio");
+        document.getElementById("start-btn")?.addEventListener("click", () => {
+            audio.play().catch(() => {});
         });
-    </script>
-</body>
-</html>
+
+        const dialog1 = document.getElementById('dialog1');
