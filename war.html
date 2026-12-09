@@ -20,9 +20,29 @@
             background: #f4f4f4 var(--bg-image) no-repeat center / cover fixed;
               font-family: "VT323", monospace;
             font-weight: 400;
-            font-style: normal;
+            font-style: normal; 
             display: grid;
             place-items: center;
+        }
+
+        .audio-stage {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            z-index: 20;
+            width: 190px;
+            padding: 4px;
+            background: #000000;
+            border: 1px solid #000000;
+            transform: scale(0.75);
+            transform-origin: bottom right;
+        }
+
+        .audio-stage audio {
+            display: block;
+            width: 100%;
+            height: 26px;
+            filter: invert(1);
         }
 
         #openBtn {
@@ -90,6 +110,10 @@
     </style>
 </head>
 <body>
+    <div class="audio-stage">
+        <audio controls autoplay src="https://ashancient.github.io/4a/war.mp3" preload="metadata"></audio>
+    </div>
+
     <button type="button" id="openBtn">
         <img src="https://ashancient.github.io/4a/images/wt.png" alt="Open notice dialog">
     </button>
