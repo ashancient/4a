@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
@@ -15,7 +18,9 @@
             margin: 0;
             min-height: 100vh;
             background: #f4f4f4 var(--bg-image) no-repeat center / cover scroll;
-            font-family: 'Courier New', monospace;
+            font-family: "VT323", monospace;
+            font-weight: 400;
+            font-style: normal;
             display: grid;
             place-items: center;
         }
@@ -24,6 +29,12 @@
             body {
                 background-attachment: fixed;
             }
+        }
+
+        .vt323-regular {
+            font-family: "VT323", monospace;
+            font-weight: 400;
+            font-style: normal;
         }
 
         .audio-stage {
@@ -107,6 +118,9 @@
             padding: 24px;
             background-color: #000000;
             color: #52c912;
+            font-family: "VT323", monospace;
+            font-weight: 400;
+            font-style: normal;
             text-align: left;
         }
 
@@ -159,8 +173,8 @@
 
     <!-- Dialog 1 -->
     <dialog id="dialog1">
-        <h2>Step 1</h2>
-        <p>First dialog box before continuing.</p>
+        <h2 class="vt323-regular">Step 1</h2>
+        <p class="vt323-regular">First dialog box before continuing.</p>
         <div class="dialog-actions">
             <button type="button" class="btn-continue" data-action="continue">Continue</button>
             <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
@@ -169,8 +183,8 @@
 
     <!-- Dialog 2 -->
     <dialog id="dialog2">
-        <h2>Step 2</h2>
-        <p>Second dialog box before continuing.</p>
+        <h2 class="vt323-regular">Step 2</h2>
+        <p class="vt323-regular">Second dialog box before continuing.</p>
         <div class="dialog-actions">
             <button type="button" class="btn-continue" data-action="continue">Continue</button>
             <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
