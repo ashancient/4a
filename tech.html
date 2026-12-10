@@ -21,8 +21,7 @@
             font-family: "VT323", monospace;
             font-weight: 400;
             font-style: normal;
-            display: grid;
-            place-items: center;
+            position: relative;
         }
 
         .audio-stage {
@@ -45,7 +44,13 @@
             filter: invert(1);
         }
 
+        /* Positioned to the right in front of the wall */
         #openBtn {
+            position: fixed;
+            right: 8%;
+            top: 50%;
+            z-index: 10;
+            transform: translateY(-50%);
             background: none;
             border: none;
             padding: 0;
@@ -55,7 +60,7 @@
 
         #openBtn:hover,
         #openBtn:focus-visible {
-            transform: scale(1.04);
+            transform: translateY(-50%) scale(1.04);
         }
 
         #openBtn img,
@@ -71,6 +76,7 @@
             position: fixed;
             top: 20px;
             right: 20px;
+            z-index: 15;
             transition: transform 0.15s ease;
         }
 
@@ -112,11 +118,7 @@
             cursor: pointer;
         }
 
-        .btn-continue {
-            background: #000000;
-            color: #52c912;
-        }
-
+        .btn-continue,
         .btn-cancel {
             background: #000000;
             color: #52c912;
@@ -131,7 +133,7 @@
 </head>
 <body>
     <div class="audio-stage">
-        <audio controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
+        <audio id="bgAudio" controls autoplay src="https://ashancient.github.io/4a/tech.mp3" preload="metadata"></audio>
     </div>
 
     <button type="button" id="openBtn">
@@ -145,7 +147,6 @@
 
     <!-- Dialog 1 -->
     <dialog id="dialog1">
-      
         <p id="dialog1Message"> Your feet thud on to the floor in time with the music. The bass reverberates your spine. The air smells of sweat and sex. The contrast of the open sky to this tightly packed industrial space is a shock to the senses. You push through the crowd of almost humans. Like brush in the wood your clothing gets caught on cybernetics extra limbs and claws. You fall out smacking on the floor outside the rave. The base still shakes the ground as you limp out of the doorway to catch your breath. </p>
         <div class="dialog-actions">
             <button type="button" id="next1" class="btn-continue">Continue</button>
@@ -155,7 +156,6 @@
 
     <!-- Dialog 2 -->
     <dialog id="dialog2">
-        
         <p>“Sparky who's this” some thing slurs from the corner. You look over a kinda bald kinda mutilated -PLEIADLAN- is crouched in the corner seemingly looking for something. A robotic voice chirps “that appears to be a homo sapiens, Also known as a human. Humans are mamm-""Ewwwwww”  the -PLEIADLAN- screeches flexing some sort of robotic wing haphazardly sewn into its back. “Thank, FUCK I've ascended beyond being a gross huemoid” it flips its little remaining hair over its shoulder. You stare incredulously at it. “Oh right, you don’t understand.” it sneers. “I’m a pleiadian starseed. Sparky told me. I have powers you basic humans could never understand.” </p>
         <div class="dialog-actions">
             <button type="button" id="next2" class="btn-continue">Continue</button>
@@ -165,7 +165,6 @@
 
     <!-- Dialog 3 -->
     <dialog id="dialog3">
-      
         <p>Y ou nod, what else can you do? It stands unfolding till it has to bend a little to fit in the corridor.  You stare into its face, its blackened teeth and darker eyes stare back. “Well huemoid, i have to dip my wings missing and to make it back to the mother ship  i need both wings in working order, Isn't that right sparky?” “Yes Divine Oracle, your foresight is truly a sign of your tecno-enlightenment.” it  turns its wing sweeping the ground behind them as the dark hallway swallows it’s from. You run the opposite direction towards the light and away from the bass still ratting the walls. </p>
         <div class="dialog-actions">
             <button type="button" id="next3" class="btn-continue">Continue</button>
@@ -177,9 +176,9 @@
         const dialog1 = document.getElementById('dialog1');
         const dialog2 = document.getElementById('dialog2');
         const dialog3 = document.getElementById('dialog3');
-        const dialog1Message = document.getElementById('dialog1Message');
         const afterLink = document.getElementById('afterLink');
         const openBtn = document.getElementById('openBtn');
+        const bgAudio = document.getElementById('bgAudio');
         const next1 = document.getElementById('next1');
         const next2 = document.getElementById('next2');
         const next3 = document.getElementById('next3');
@@ -213,6 +212,9 @@
 
         openBtn.addEventListener('click', () => {
             afterLink.style.display = 'none';
+            if (bgAudio && bgAudio.paused) {
+                bgAudio.play().catch(() => {});
+            }
             showChainStep(dialog1);
         });
 
