@@ -12,6 +12,7 @@
             --bg-image: url('https://ashancient.github.io/4a/images/start.png');
             --btn-width: 120px;
             --blur-amount: 6px;
+            --ht-offset-x: -6%; /* negative moves left, positive moves right */
         }
 
         body {
@@ -49,12 +50,12 @@
             font-style: normal;
         }
 
-        /* Cat placed in the bottom middle with no box */
+        /* Placed in the middle of the screen and nudged slightly left */
         #openBtn {
             position: fixed;
-            bottom: 24px; /* increase to move UP, decrease toward 0 to move DOWN */
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translate(calc(-50% + var(--ht-offset-x)), -50%);
             background: transparent;
             border: none;
             outline: none;
@@ -73,7 +74,7 @@
 
         #openBtn:hover,
         #openBtn:focus-visible {
-            transform: translateX(-50%) scale(1.04);
+            transform: translate(calc(-50% + var(--ht-offset-x)), -50%) scale(1.04);
         }
 
         /* Top-right link, hidden until dialog closes */
