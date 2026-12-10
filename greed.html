@@ -11,8 +11,6 @@
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
             --btn-width: 400px;
-            --btn-offset-x: -6%; /* negative moves left, positive moves right */
-            --btn-offset-y: 4%;  /* positive moves down, negative moves up */
             --blur-amount: 6px;
         }
 
@@ -65,9 +63,11 @@
         }
 
         #openBtn {
-            position: relative;
+            position: fixed;
+            left: 0;
+            bottom: 0;
             z-index: 1;
-            transform: translate(var(--btn-offset-x), var(--btn-offset-y));
+            transform: none;
             background: none;
             border: none;
             padding: 0;
@@ -76,7 +76,8 @@
 
         #openBtn:hover,
         #openBtn:focus-visible {
-            transform: translate(var(--btn-offset-x), var(--btn-offset-y)) scale(1.04);
+            transform: scale(1.04);
+            transform-origin: bottom left;
         }
 
         #afterLink:hover,
@@ -203,7 +204,6 @@
 
         function enableBackdropClose(dialogEl) {
             dialogEl.addEventListener('click', (e) => {
-                // Ignore keyboard events where e.detail === 0
                 if (e.target !== dialogEl || e.detail === 0) return;
 
                 const rect = dialogEl.getBoundingClientRect();
@@ -250,4 +250,29 @@
                     finish(dialogEl.returnValue === 'continue');
                 };
 
-                continueBtn.
+                continueBtn.addEventListener('click', onContinue);
+                cancelBtn.addEventListener('click', onCancel);
+                dialogEl.addEventListener('close', onClose);
+
+                dialogEl.showModal();
+            });
+        }
+
+        openBtn.addEventListener('click', async () => {
+            openBtn.disabled = true;
+            afterLink.style.display = 'none';
+            try {
+                const step1 = await runDialog(dialog1);
+                if (!step1) return;
+
+                const step2 = await runDialog(dialog2);
+                if (!step2) return;
+
+                afterLink.style.display = 'block';
+            } finally {
+                openBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
