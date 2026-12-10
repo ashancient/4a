@@ -11,6 +11,8 @@
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/greed.png');
             --btn-width: 400px;
+            --btn-offset-x: -6%; /* negative moves left, positive moves right */
+            --btn-offset-y: 4%;  /* positive moves down, negative moves up */
             --blur-amount: 6px;
         }
 
@@ -65,6 +67,7 @@
         #openBtn {
             position: relative;
             z-index: 1;
+            transform: translate(var(--btn-offset-x), var(--btn-offset-y));
             background: none;
             border: none;
             padding: 0;
@@ -72,7 +75,10 @@
         }
 
         #openBtn:hover,
-        #openBtn:focus-visible,
+        #openBtn:focus-visible {
+            transform: translate(var(--btn-offset-x), var(--btn-offset-y)) scale(1.04);
+        }
+
         #afterLink:hover,
         #afterLink:focus-visible {
             transform: scale(1.04);
@@ -244,23 +250,4 @@
                     finish(dialogEl.returnValue === 'continue');
                 };
 
-                continueBtn.addEventListener('click', onContinue);
-                cancelBtn.addEventListener('click', onCancel);
-                dialogEl.addEventListener('close', onClose);
-
-                dialogEl.showModal();
-            });
-        }
-
-        openBtn.addEventListener('click', async () => {
-            const step1Confirmed = await runDialog(dialog1);
-            if (!step1Confirmed) return;
-
-            const step2Confirmed = await runDialog(dialog2);
-            if (!step2Confirmed) return;
-
-            afterLink.style.display = 'block';
-        });
-    </script>
-</body>
-</html>
+                continueBtn.
