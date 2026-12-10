@@ -95,6 +95,7 @@
         #afterLink img {
             display: block;
             width: var(--btn-width);
+            max-width: 100vw;
             height: auto;
         }
 
@@ -129,6 +130,8 @@
             font-weight: 400;
             font-style: normal;
             text-align: left;
+            font-size: 20px;
+            line-height: 1.35;
         }
 
         .dialog-actions {
@@ -144,18 +147,10 @@
             border: none;
             border-radius: 6px;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 18px;
+            background: #000000;
+            color: #52c912;
             cursor: pointer;
-        }
-
-        .btn-continue {
-            background: #000000;
-            color: #52c912;
-        }
-
-        .btn-cancel {
-            background: #000000;
-            color: #52c912;
         }
 
         .btn-continue:focus-visible,
@@ -167,7 +162,7 @@
 </head>
 <body>
     <div class="audio-stage">
-        <audio controls autoplay src="https://ashancient.github.io/4a/greed.mp3" preload="metadata"></audio>
+        <audio id="bgAudio" controls autoplay src="https://ashancient.github.io/4a/greed.mp3" preload="metadata"></audio>
     </div>
 
     <button type="button" id="openBtn">
@@ -180,7 +175,7 @@
 
     <!-- Dialog 1 -->
     <dialog id="dialog1">
-        <p class="vt323-regular"> You grab what feels like concrete wrenching yourself up out into a parking lot. The sky is a vibrant blue.you lay on your back. Looking up into the blue sky expecting some sort of silence instead you hear the bone rattling hum of a machine somewhere in the distance and a dragging noise.  You sit up slowly shaking out the rest of the sand from your hair. The dragging sounds get louder and louder as you turn towards the sound. </p>
+        <p class="vt323-regular"> You grab what feels like concrete wrenching yourself up out into a parking lot. The sky is a vibrant blue.you lay on your back. Looking up into the blue sky expecting some sort of silence instead you hear the bone rattling hum of a machine somewhere in the distance and a dragging noise. You sit up slowly shaking out the rest of the sand from your hair. The dragging sounds get louder and louder as you turn towards the sound. </p>
         <div class="dialog-actions">
             <button type="button" class="btn-continue" data-action="continue">Continue</button>
             <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
@@ -189,7 +184,7 @@
 
     <!-- Dialog 2 -->
     <dialog id="dialog2">
-        <p class="vt323-regular"> A woman carrying a person of sorts makes her way towards you. She's swaddled in a deep blue piece of cloth, her gaudy green skirt flouncing with each step. “This is private property  buddy I would ask you to leave, but I've like already called the cops so you don't reeeeely need to deal with that any more.”  you bink up her. What appears to be a corpse tied to her groans and grabs at her hair.  “SARA STOP owwwww get your gross finger out my hair” “ugh” "gross" The corpse gets more agitated, grunting and scratching. “SARA.” The alive and upset girl slaps the corpse. “Stop! You ungrateful hag. Ugggh youse messed up my hair!” you look at here not a hair out place her gold jewelry glittering in the sun. Sara is pointing at something in the distance. A darkness spreads across the sky like ink. Botting out the sun. the gold girl shrinks running in the opposite direction. </p>
+        <p class="vt323-regular"> A woman carrying a person of sorts makes her way towards you. She's swaddled in a deep blue piece of cloth, her gaudy green skirt flouncing with each step. “This is private property buddy I would ask you to leave, but I've like already called the cops so you don't reeeeely need to deal with that any more.” you bink up her. What appears to be a corpse tied to her groans and grabs at her hair. “SARA STOP owwwww get your gross finger out my hair” “ugh” "gross" The corpse gets more agitated, grunting and scratching. “SARA.” The alive and upset girl slaps the corpse. “Stop! You ungrateful hag. Ugggh youse messed up my hair!” you look at here not a hair out place her gold jewelry glittering in the sun. Sara is pointing at something in the distance. A darkness spreads across the sky like ink. Botting out the sun. the gold girl shrinks running in the opposite direction. </p>
         <div class="dialog-actions">
             <button type="button" class="btn-continue" data-action="continue">Continue</button>
             <button type="button" class="btn-cancel" data-action="cancel">Cancel</button>
@@ -201,6 +196,7 @@
         const dialog1 = document.getElementById('dialog1');
         const dialog2 = document.getElementById('dialog2');
         const afterLink = document.getElementById('afterLink');
+        const bgAudio = document.getElementById('bgAudio');
 
         function enableBackdropClose(dialogEl) {
             dialogEl.addEventListener('click', (e) => {
@@ -261,6 +257,11 @@
         openBtn.addEventListener('click', async () => {
             openBtn.disabled = true;
             afterLink.style.display = 'none';
+
+            if (bgAudio && bgAudio.paused) {
+                bgAudio.play().catch(() => {});
+            }
+
             try {
                 const step1 = await runDialog(dialog1);
                 if (!step1) return;
