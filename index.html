@@ -10,9 +10,10 @@
     <style>
         :root {
             --bg-image: url('https://ashancient.github.io/4a/images/start.png');
-            --btn-width: 120px;
             --blur-amount: 6px;
-            --ht-offset-x: -6%; /* negative moves left, positive moves right */
+            --ht-top: 40%;      /* lower % moves up toward mountains, higher % moves down */
+            --ht-left: 60%;     /* higher % moves right, lower % moves left */
+            --ht-scale: 0.45;   /* shrinks ht.png down */
         }
 
         body {
@@ -45,17 +46,16 @@
         }
 
         .vt323-regular {
-            font-family: "VT323", monospace;
-            font-weight: 400;
-            font-style: normal;
+            font-family: inherit;
         }
 
-        /* Placed in the middle of the screen and nudged slightly left */
+        /* Placed up and to the right where the mountains meet the grass */
         #openBtn {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(calc(-50% + var(--ht-offset-x)), -50%);
+            top: var(--ht-top);
+            left: var(--ht-left);
+            z-index: 5;
+            transform: translate(-50%, -50%) scale(var(--ht-scale));
             background: transparent;
             border: none;
             outline: none;
@@ -67,14 +67,14 @@
 
         #openBtn img {
             display: block;
-            max-width: min(320px, 60vw);
+            max-width: min(220px, 45vw);
             height: auto;
             mix-blend-mode: multiply;
         }
 
         #openBtn:hover,
         #openBtn:focus-visible {
-            transform: translate(calc(-50% + var(--ht-offset-x)), -50%) scale(1.04);
+            transform: translate(-50%, -50%) scale(calc(var(--ht-scale) * 1.08));
         }
 
         /* Top-right link, hidden until dialog closes */
@@ -83,6 +83,7 @@
             position: fixed;
             top: 20px;
             right: 20px;
+            z-index: 10;
             transition: transform 0.15s ease;
         }
 
@@ -104,9 +105,7 @@
             padding: 24px;
             background: #000000;
             color: #52c912;
-            font-family: "VT323", monospace;
-            font-weight: 400;
-            font-style: normal;
+            font-family: inherit;
             text-align: left;
         }
 
@@ -133,7 +132,7 @@
     </button>
 
     <a id="afterLink" href="tech.html">
-        <img src="https://ashancient.github.io/4a/images/bf.png" alt="1">
+        <img src="https://ashancient.github.io/4a/images/hf.png" alt="1" style="width:50px;height:auto;">
     </a>
 
     <dialog id="myDialog">
@@ -153,16 +152,9 @@
             dialog.close();
         });
 
-        // Close when clicking outside the dialog box (on the backdrop)
+        // Close when clicking directly on the dialog backdrop
         dialog.addEventListener('click', (e) => {
-            const rect = dialog.getBoundingClientRect();
-            const clickedOutside =
-                e.clientX < rect.left ||
-                e.clientX > rect.right ||
-                e.clientY < rect.top ||
-                e.clientY > rect.bottom;
-
-            if (clickedOutside) {
+            if (e.target === dialog) {
                 dialog.close();
             }
         });
